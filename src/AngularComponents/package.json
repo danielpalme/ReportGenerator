@@ -30,9 +30,13 @@
     "typescript": "~5.9.3"
   },
   "overrides": {
+    "http-proxy-middleware": "^3.0.11",
     "uuid": "^14.0.3",
     "glob": "^14.0.6",
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.1",
+    "tar": "^8.0.2",
+    "terser": "^5.51.3",
+    "websocket-driver": "^0.8.2"
   },
   "allowScripts": {
     "@parcel/watcher@2.5.6": true,
