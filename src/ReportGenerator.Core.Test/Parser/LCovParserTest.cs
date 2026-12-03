@@ -204,6 +204,39 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             Assert.Equal(1, @class.CoveredLines);
         }
 
+        /// <summary>
+        /// A test for FN lines with an end line (FN:<start>,<end>,<name>)
+        /// </summary>
+        [Fact]
+        public void CodeElementsWithEndLineTest()
+        {
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            string[] lines =
+            {
+                "SF:mod.py",
+                "FN:1,2,used",
+                "FNDA:1,used",
+                "FN:4,5,unused",
+                "FNDA:0,unused",
+                "DA:1,1",
+                "DA:2,1",
+                "DA:4,1",
+                "DA:5,0",
+                "DA:7,1",
+                "end_of_record"
+            };
+
+            var parserResult = new LCovParser(filter, filter, filter).Parse(lines);
+
+            var codeElements = parserResult.Assemblies.Single().Classes.Single().Files.Single().CodeElements.ToList();
+            Assert.Equal(new[] { "used", "unused" }, codeElements.Select(c => c.Name));
+            Assert.Equal(2, codeElements[0].LastLine);
+            Assert.Equal(5, codeElements[1].LastLine);
+            Assert.Equal(0, codeElements[1].CoverageQuota);
+        }
+
         private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
                 .Single(a => a.Name == "Default").Classes
                 .Single(c => c.Name == className).Files

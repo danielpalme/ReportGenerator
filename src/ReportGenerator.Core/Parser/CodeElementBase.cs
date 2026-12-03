@@ -27,6 +27,11 @@ namespace Palmmedia.ReportGenerator.Core.Parser
         public int FirstLine { get; }
 
         /// <summary>
+        /// Gets or sets the last line, if the coverage report contains it.
+        /// </summary>
+        public int? LastLine { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the method has not been executed.
         /// </summary>
         public bool NotExecuted { get; set; }
