@@ -70,6 +70,10 @@ For further details take a look at LICENSE.txt.
 
 CHANGELOG
 
+5.6.2.0
+
+    * New: LCOV: Added support for LCOV 2.0 (contributed by @jayhemnani9910)
+
 5.6.1.0
 
     * Fix: LCOV: Ignore checksum in DA lines (contributed by @jayhemnani9910)
