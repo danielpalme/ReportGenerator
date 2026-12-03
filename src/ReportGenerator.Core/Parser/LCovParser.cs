@@ -144,7 +144,18 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                     line = line.Substring(3);
                     int lineNumber = int.Parse(line.Substring(0, line.IndexOf(',')), CultureInfo.InvariantCulture);
                     string name = line.Substring(line.IndexOf(',') + 1);
-                    codeElements.Add(new CodeElementBase(name, lineNumber));
+
+                    // LCOV 2.0 adds the end line: FN:<start>,<end>,<name>
+                    int? endLineNumber = null;
+                    int nameSeparator = name.IndexOf(',');
+                    if (nameSeparator > 0
+                        && int.TryParse(name.Substring(0, nameSeparator), NumberStyles.None, CultureInfo.InvariantCulture, out int endLine))
+                    {
+                        endLineNumber = endLine;
+                        name = name.Substring(nameSeparator + 1);
+                    }
+
+                    codeElements.Add(new CodeElementBase(name, lineNumber) { LastLine = endLineNumber });
                 }
                 else if (line.StartsWith("BRDA:"))
                 {
@@ -241,7 +252,11 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                 var codeElement = codeElements[i];
 
                 int lastLine = maxiumLineNumber;
-                if (i < codeElements.Count - 1)
+                if (codeElement.LastLine.HasValue)
+                {
+                    lastLine = codeElement.LastLine.Value;
+                }
+                else if (i < codeElements.Count - 1)
                 {
                     lastLine = codeElements[i + 1].FirstLine - 1;
                 }
