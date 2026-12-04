@@ -144,6 +144,29 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             Assert.Equal(2, codeElements.Count());
         }
 
+        /// <summary>
+        /// A line with an unexecuted block, marked "1*" by gcov 8 and later.
+        /// </summary>
+        [Fact]
+        public void LineWithUnexecutedBlockTest()
+        {
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            string directory = Path.Combine(FileManager.GetCPlusPlusReportDirectory(), "gcov", "unexecuted_block");
+            var lines = File.ReadAllLines(Path.Combine(directory, "main.c.gcov"));
+            new GCovReportPreprocessor(new[] { directory }).Execute(lines);
+            var result = new GCovParser(filter, filter, filter).Parse(lines);
+
+            string sourceFile = Path.Combine(directory, "main.c");
+            var fileAnalysis = GetFileAnalysis(result.Assemblies, sourceFile, sourceFile);
+            var line = fileAnalysis.Lines.Single(l => l.LineNumber == 5);
+            Assert.Equal(1, line.LineVisits);
+            Assert.Equal(1, line.CoveredBranches);
+            Assert.Equal(2, line.TotalBranches);
+            Assert.Null(fileAnalysis.Lines.Single(l => l.LineNumber == 3).TotalBranches);
+        }
+
         private static CodeFile GetFile(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
                 .Single(a => a.Name == "Default").Classes
                 .Single(c => c.Name == className).Files
