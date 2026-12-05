@@ -70,9 +70,13 @@ For further details take a look at LICENSE.txt.
 
 CHANGELOG
 
+5.6.3.0
+
+    * New: #799 GCOV: Added support for GCC 8 (contributed by @jayhemnani9910)
+
 5.6.2.0
 
-    * New: LCOV: Added support for LCOV 2.0 (contributed by @jayhemnani9910)
+    * New: #798 LCOV: Added support for LCOV 2.0 (contributed by @jayhemnani9910)
 
 5.6.1.0
 
