@@ -24,7 +24,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
         /// <summary>
         /// Regex to analyze if a line contains line coverage data.
         /// </summary>
-        private static readonly Regex LineCoverageRegex = new Regex("\\s*(?<Visits>-|#####|=====|\\d+):\\s*(?<LineNumber>[1-9]\\d*):.*", RegexOptions.Compiled);
+        private static readonly Regex LineCoverageRegex = new Regex("\\s*(?<Visits>-|#####|=====|\\d+)\\*?:\\s*(?<LineNumber>[1-9]\\d*):.*", RegexOptions.Compiled);
 
         /// <summary>
         /// Regex to analyze if a line contains branch coverage data.
