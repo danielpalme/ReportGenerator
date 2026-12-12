@@ -121,8 +121,11 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                 .Elements("class")
                 .ToArray();
 
-            var classNames = classes
-                .Select(c => CoberturaClassNameParser.ParseClassName(c.Attribute("name").Value, this.RawMode))
+            var allClassNames = CoberturaClassNameParser.ParseClassNames(
+                classes.Select(c => c.Attribute("name").Value),
+                this.RawMode);
+
+            var classNames = allClassNames
                 .Where(c => c.Include)
                 .Distinct()
                 .Where(c => this.ClassFilter.IsElementIncludedInReport(c.Name))
@@ -131,7 +134,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
 
             var assembly = new Assembly(assemblyName);
 
-            Parallel.ForEach(classNames, c => this.ProcessClass(classes, assembly, c));
+            Parallel.ForEach(classNames, c => this.ProcessClass(classes, allClassNames, assembly, c));
 
             return assembly;
         }
@@ -140,12 +143,20 @@ namespace Palmmedia.ReportGenerator.Core.Parser
         /// Processes the given class.
         /// </summary>
         /// <param name="allClasses">All class elements.</param>
+        /// <param name="allClassNames">The class names of all class elements (in the same order).</param>
         /// <param name="assembly">The assembly.</param>
         /// <param name="classNameParserResult">Name of the class.</param>
-        private void ProcessClass(XElement[] allClasses, Assembly assembly, CoberturaClassNameParserResult classNameParserResult)
+        private void ProcessClass(XElement[] allClasses, CoberturaClassNameParserResult[] allClassNames, Assembly assembly, CoberturaClassNameParserResult classNameParserResult)
         {
-            bool FilterClass(XElement element)
+            bool FilterClass(XElement element, int index)
             {
+                // A class element belongs to exactly one class
+                if (allClassNames[index].Include)
+                {
+                    return allClassNames[index].Equals(classNameParserResult);
+                }
+
+                // Class elements which are no class on their own (e.g. inner classes in Java: 'Class$InnerClass')
                 var name = element.Attribute("name").Value;
 
                 return name.Equals(classNameParserResult.Name)
