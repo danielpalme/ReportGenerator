@@ -150,12 +150,13 @@ namespace Palmmedia.ReportGenerator.Core.Parser
         {
             bool FilterClass(XElement element, int index)
             {
-                // Compiler generated classes with generic types are assigned to their class by the class name parser
-                if (allClassNames[index].Equals(classNameParserResult))
+                // A class element belongs to exactly one class
+                if (allClassNames[index].Include)
                 {
-                    return true;
+                    return allClassNames[index].Equals(classNameParserResult);
                 }
 
+                // Class elements which are no class on their own (e.g. inner classes in Java: 'Class$InnerClass')
                 var name = element.Attribute("name").Value;
 
                 return name.Equals(classNameParserResult.Name)
