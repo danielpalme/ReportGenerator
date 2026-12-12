@@ -146,6 +146,11 @@ namespace Palmmedia.ReportGenerator.Core.Logging
             private static readonly BlockingCollection<Tuple<string, ConsoleColor>> Queue = new BlockingCollection<Tuple<string, ConsoleColor>>();
 
             /// <summary>
+            /// Number of messages that are queued or being written.
+            /// </summary>
+            private static int pending;
+
+            /// <summary>
             /// Initializes static members of the <see cref="NonBlockingConsole"/> class.
             /// </summary>
             static NonBlockingConsole()
@@ -159,10 +164,14 @@ namespace Palmmedia.ReportGenerator.Core.Logging
                             Console.ForegroundColor = item.Item2;
                             Console.WriteLine(item.Item1);
                             Console.ResetColor();
+                            Interlocked.Decrement(ref pending);
                         }
                     });
                 thread.IsBackground = true;
                 thread.Start();
+
+                // The thread is a background thread: write pending messages before the process exits
+                AppDomain.CurrentDomain.ProcessExit += (sender, e) => SpinWait.SpinUntil(() => Volatile.Read(ref pending) == 0, TimeSpan.FromSeconds(5));
             }
 
             /// <summary>
@@ -172,6 +181,7 @@ namespace Palmmedia.ReportGenerator.Core.Logging
             /// <param name="color">The color of the console to write the text with.</param>
             public static void WriteLine(string message, ConsoleColor color)
             {
+                Interlocked.Increment(ref pending);
                 Queue.Add(new Tuple<string, ConsoleColor>(message, color));
             }
         }
