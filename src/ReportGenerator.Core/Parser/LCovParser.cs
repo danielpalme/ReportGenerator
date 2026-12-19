@@ -120,7 +120,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
 
         private void ProcessClass(Class @class, string fileName, string[] lines, ref int currentLine)
         {
-            var codeElements = new List<CodeElementBase>();
+            var codeElements = new List<(CodeElementBase Element, string OriginalName)>();
             int maxiumLineNumber = -1;
             var visitsByLine = new Dictionary<int, int>();
 
@@ -146,6 +146,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                     string name = line.Substring(line.IndexOf(',') + 1);
 
                     // LCOV 2.0 adds the end line: FN:<start>,<end>,<name>
+                    string originalName = name;
                     int? endLineNumber = null;
                     int nameSeparator = name.IndexOf(',');
                     if (nameSeparator > 0
@@ -155,7 +156,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                         name = name.Substring(nameSeparator + 1);
                     }
 
-                    codeElements.Add(new CodeElementBase(name, lineNumber) { LastLine = endLineNumber });
+                    codeElements.Add((new CodeElementBase(name, lineNumber) { LastLine = endLineNumber }, originalName));
                 }
                 else if (line.StartsWith("BRDA:"))
                 {
@@ -252,9 +253,23 @@ namespace Palmmedia.ReportGenerator.Core.Parser
 
             var codeFile = new CodeFile(fileName, coverage, lineVisitStatus, branchesByLineNumber);
 
+            HashSet<string> declaredNames = null;
             for (int i = 0; i < codeElements.Count; i++)
             {
-                var codeElement = codeElements[i];
+                var (codeElement, originalName) = codeElements[i];
+                string name = codeElement.Name;
+
+                // LLVM may prefix a local function with a numeric filename such as 2,book.c.
+                // Prefer an explicit end line if another definition accounts for the full FNDA name.
+                if (codeElement.LastLine.HasValue && functionHits.ContainsKey(originalName))
+                {
+                    declaredNames ??= new HashSet<string>(codeElements.Select(e => e.Element.Name), StringComparer.Ordinal);
+                    if (!declaredNames.Contains(originalName))
+                    {
+                        name = originalName;
+                        codeElement.LastLine = null;
+                    }
+                }
 
                 int lastLine = maxiumLineNumber;
                 if (codeElement.LastLine.HasValue)
@@ -263,11 +278,15 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                 }
                 else if (i < codeElements.Count - 1)
                 {
-                    lastLine = codeElements[i + 1].FirstLine - 1;
+                    lastLine = codeElements[i + 1].Element.FirstLine - 1;
+                    if (name != codeElement.Name)
+                    {
+                        lastLine = Math.Max(lastLine, codeElement.FirstLine);
+                    }
                 }
 
                 // Match repeated names in occurrence order.
-                if (functionHits.TryGetValue(codeElement.Name, out Queue<int> hits) && hits.Count > 0)
+                if (functionHits.TryGetValue(name, out Queue<int> hits) && hits.Count > 0)
                 {
                     codeElement.NotExecuted = hits.Dequeue() == 0;
                 }
@@ -277,7 +296,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                     : codeFile.CoverageQuotaInRange(codeElement.FirstLine, lastLine);
 
                 codeFile.AddCodeElement(new CodeElement(
-                    codeElement.Name,
+                    name,
                     CodeElementType.Method,
                     codeElement.FirstLine,
                     lastLine,

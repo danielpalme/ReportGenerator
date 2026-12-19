@@ -265,6 +265,102 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             Assert.Equal(0, methods[1].CoverageQuota);
         }
 
+        /// <summary>
+        /// LLVM includes the source filename in local function names.
+        /// </summary>
+        [Fact]
+        public void NumericFilenamePrefixIsNotAnEndLine()
+        {
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            string[] lines =
+            {
+                "SF:2,book.c",
+                "FN:1,main",
+                "FN:2,2,book.c:used",
+                "FN:2,2,book.c:idle",
+                "FNDA:1,main",
+                "FNDA:1,2,book.c:used",
+                "FNDA:0,2,book.c:idle",
+                "FNF:3",
+                "FNH:2",
+                "DA:1,1",
+                "DA:2,1",
+                "end_of_record"
+            };
+
+            var result = new LCovParser(filter, filter, filter).Parse(lines);
+            var summary = new SummaryResult(result);
+            Assert.Equal(2, summary.CoveredCodeElements);
+            Assert.Equal(3, summary.TotalCodeElements);
+            var methods = result.Assemblies.Single().Classes.Single().Files.Single().CodeElements;
+            Assert.Equal(0, methods.Single(m => m.Name == "2,book.c:idle").CoverageQuota);
+            Assert.Equal(100, methods.Single(m => m.Name == "2,book.c:used").CoverageQuota);
+        }
+
+        /// <summary>
+        /// Identical FN text can also describe a real end line.
+        /// </summary>
+        [Fact]
+        public void NumericPrefixRespectsOtherDefinitions()
+        {
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            foreach (bool explicitEnds in new[] { false, true })
+            {
+                string[] lines =
+                {
+                    "SF:sample.c",
+                    "FN:2,2,book.c:idle",
+                    explicitEnds ? "FN:3,3,2,book.c:idle" : "FN:3,book.c:idle",
+                    "FNDA:0,2,book.c:idle",
+                    "FNDA:1,book.c:idle",
+                    "DA:2,1",
+                    "DA:3,1",
+                    "end_of_record"
+                };
+
+                var result = new LCovParser(filter, filter, filter).Parse(lines);
+                var methods = result.Assemblies.Single().Classes.Single().Files.Single().CodeElements;
+                var prefixed = methods.Single(m => m.Name == "2,book.c:idle");
+                Assert.Equal(explicitEnds ? 3 : 2, prefixed.FirstLine);
+                Assert.Equal(0, prefixed.CoverageQuota);
+                Assert.Equal(100, methods.Single(m => m.Name == "book.c:idle").CoverageQuota);
+            }
+        }
+
+        /// <summary>
+        /// A second definition with an explicit end line can supply the shorter name.
+        /// </summary>
+        [Fact]
+        public void MixedDefinitionsUseBothHitNames()
+        {
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            string[] lines =
+            {
+                "SF:sample.c",
+                "FN:1,2,book.c:idle",
+                "FN:3,4,book.c:idle",
+                "FNDA:1,book.c:idle",
+                "FNDA:0,2,book.c:idle",
+                "DA:1,1",
+                "DA:2,1",
+                "DA:3,1",
+                "DA:4,1",
+                "end_of_record",
+            };
+
+            var result = new LCovParser(filter, filter, filter).Parse(lines);
+            var methods = result.Assemblies.Single().Classes.Single().Files.Single().CodeElements;
+            Assert.Equal(1, new SummaryResult(result).CoveredCodeElements);
+            Assert.Equal(0, methods.Single(m => m.Name == "2,book.c:idle").CoverageQuota);
+            Assert.Equal(4, methods.Single(m => m.Name == "book.c:idle").LastLine);
+        }
+
         private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
                 .Single(a => a.Name == "Default").Classes
                 .Single(c => c.Name == className).Files
