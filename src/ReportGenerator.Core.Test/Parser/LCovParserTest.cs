@@ -237,6 +237,34 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             Assert.Equal(0, codeElements[1].CoverageQuota);
         }
 
+        /// <summary>
+        /// FNDA records may be in a different order than the function definitions.
+        /// </summary>
+        [Fact]
+        public void FunctionHitsMatchByName()
+        {
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            string[] lines =
+            {
+                "SF:sample.cpp",
+                "FN:1,used",
+                "FN:2,unused(int,int)",
+                "FNDA:0,unused(int,int)",
+                "FNDA:8,used",
+                "DA:1,8",
+                "DA:2,1",
+                "DA:3,0",
+                "end_of_record"
+            };
+
+            var result = new LCovParser(filter, filter, filter).Parse(lines);
+            var methods = result.Assemblies.Single().Classes.Single().Files.Single().CodeElements.ToList();
+            Assert.Equal(100, methods[0].CoverageQuota);
+            Assert.Equal(0, methods[1].CoverageQuota);
+        }
+
         private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
                 .Single(a => a.Name == "Default").Classes
                 .Single(c => c.Name == className).Files

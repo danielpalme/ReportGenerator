@@ -126,7 +126,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
 
             var branchesByLineNumber = new Dictionary<int, ICollection<Branch>>();
 
-            int fndaCounter = -1;
+            var functionHits = new Dictionary<string, Queue<int>>(StringComparer.Ordinal);
 
             while (true)
             {
@@ -191,16 +191,21 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                 }
                 else if (line.StartsWith("FNDA:"))
                 {
-                    fndaCounter++;
-
-                    line = line.Substring(5);
-                    string[] tokens = line.Split(',');
-                    int executionCount = tokens[0].ParseLargeInteger();
-
-                    if (executionCount == 0)
+                    // FNDA records can be in any order, and function names can contain commas.
+                    int separator = line.IndexOf(',');
+                    if (separator < 0)
                     {
-                        codeElements[fndaCounter].NotExecuted = true;
+                        continue;
                     }
+
+                    string name = line.Substring(separator + 1);
+                    if (!functionHits.TryGetValue(name, out Queue<int> hits))
+                    {
+                        hits = new Queue<int>();
+                        functionHits.Add(name, hits);
+                    }
+
+                    hits.Enqueue(line.Substring(5, separator - 5).ParseLargeInteger());
                 }
                 else if (line.StartsWith("DA:"))
                 {
@@ -259,6 +264,12 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                 else if (i < codeElements.Count - 1)
                 {
                     lastLine = codeElements[i + 1].FirstLine - 1;
+                }
+
+                // Match repeated names in occurrence order.
+                if (functionHits.TryGetValue(codeElement.Name, out Queue<int> hits) && hits.Count > 0)
+                {
+                    codeElement.NotExecuted = hits.Dequeue() == 0;
                 }
 
                 decimal? coverageOfCodeElement = codeElement.NotExecuted
