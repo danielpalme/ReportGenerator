@@ -70,6 +70,11 @@ For further details take a look at LICENSE.txt.
 
 CHANGELOG
 
+5.6.4.0
+
+    * Fix: #800 Improved logging (contributed by @gingters)
+    * Fix: #803 LCOV: match function hits by name instead of record order (contributed by @Boulea7)
+
 5.6.3.0
 
     * New: #799 GCOV: Added support for GCC 8 (contributed by @jayhemnani9910)
