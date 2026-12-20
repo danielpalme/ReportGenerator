@@ -10,26 +10,30 @@
   "private": true,
   "dependencies": {
     "@angular-slider/ngx-slider": "^21.0.0",
-    "@angular/animations": "^21.2.27",
-    "@angular/common": "^21.2.27",
-    "@angular/compiler": "^21.2.27",
-    "@angular/core": "^21.2.27",
-    "@angular/forms": "^21.2.27",
-    "@angular/platform-browser": "^21.2.27",
-    "@angular/platform-browser-dynamic": "^21.2.27",
-    "@angular/router": "^21.2.27",
+    "@angular/animations": "^21.2.28",
+    "@angular/common": "^21.2.28",
+    "@angular/compiler": "^21.2.28",
+    "@angular/core": "^21.2.28",
+    "@angular/forms": "^21.2.28",
+    "@angular/platform-browser": "^21.2.28",
+    "@angular/platform-browser-dynamic": "^21.2.28",
+    "@angular/router": "^21.2.28",
     "rxjs": "~7.8.2",
     "tslib": "^2.6.3",
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^21.2.31",
-    "@angular/cli": "^21.2.31",
-    "@angular/compiler-cli": "^21.2.27",
+    "@angular-devkit/build-angular": "^21.2.34",
+    "@angular/cli": "^21.2.34",
+    "@angular/compiler-cli": "^21.2.28",
     "@types/node": "^12.11.1",
     "typescript": "~5.9.3"
   },
   "overrides": {
+    "@angular/build": {
+      "beasties": "^0.5.5"
+    },
+    "semver@7.7.4": "^7.8.6",
     "http-proxy-middleware": "^3.0.11",
     "uuid": "^14.0.3",
     "glob": "^14.0.6",
