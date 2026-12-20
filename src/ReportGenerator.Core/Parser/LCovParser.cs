@@ -263,7 +263,11 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                 // Prefer an explicit end line if another definition accounts for the full FNDA name.
                 if (codeElement.LastLine.HasValue && functionHits.ContainsKey(originalName))
                 {
-                    declaredNames ??= new HashSet<string>(codeElements.Select(e => e.Element.Name), StringComparer.Ordinal);
+                    if (declaredNames == null)
+                    {
+                        declaredNames = new HashSet<string>(codeElements.Select(e => e.Element.Name), StringComparer.Ordinal);
+                    }
+
                     if (!declaredNames.Contains(originalName))
                     {
                         name = originalName;
