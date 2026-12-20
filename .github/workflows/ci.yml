@@ -253,6 +253,16 @@ jobs:
       run: npm install -g tfx-cli
       continue-on-error: true
 
+    - name: 'Azure login (OIDC)'
+      uses: azure/login@v2
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID_FOR_VSIX }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID_FOR_VSIX }}
+        allow-no-subscriptions: true
+      continue-on-error: true
+
     - name: Publish VSIX release
-      run: tfx extension publish --vsix Palmmedia.reportgenerator-${{ env.Version }}.vsix -t ${{ secrets.VISUALSTUDIOMARKETPLACETOKEN }}
+      run: |
+        $token = az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
+        tfx extension publish --vsix Palmmedia.reportgenerator-${{ env.Version }}.vsix --auth-type pat -t $token
       continue-on-error: true
