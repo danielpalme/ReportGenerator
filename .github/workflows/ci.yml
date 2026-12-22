@@ -249,20 +249,10 @@ jobs:
       run: .$env:USERPROFILE\.nuget\packages\chocolatey\2.7.4\tools\chocolateyInstall\choco.exe push reportgenerator.portable.${{ env.Version }}.nupkg --apikey ${{ secrets.CHOCOLATEYAPIKEY }} --source https://push.chocolatey.org/
       continue-on-error: true
 
-    - name: 'Prepare VSIX release: Install TFS Cross Platform Command Line Interface (tfx-cli)'
-      run: npm install -g tfx-cli
-      continue-on-error: true
-
-    - name: 'Azure login (OIDC)'
-      uses: azure/login@v2
-      with:
-        client-id: ${{ secrets.AZURE_CLIENT_ID_FOR_VSIX }}
-        tenant-id: ${{ secrets.AZURE_TENANT_ID_FOR_VSIX }}
-        allow-no-subscriptions: true
-      continue-on-error: true
-
     - name: Publish VSIX release
-      run: |
-        $token = az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
-        tfx extension publish --vsix Palmmedia.reportgenerator-${{ env.Version }}.vsix --auth-type pat -t $token
+      uses: jessehouwing/azdo-marketplace@v6.5.0
+      with:
+        operation: publish
+        auth-type: actions-oidc
+        vsix-file: Palmmedia.reportgenerator-${{ env.Version }}.vsix
       continue-on-error: true
