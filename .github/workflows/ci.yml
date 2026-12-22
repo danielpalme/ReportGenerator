@@ -233,17 +233,18 @@ jobs:
         mkdir ftp
         copy "ReportGenerator_${{ env.Version }}.zip" "ftp\ReportGenerator_${{ env.Version }}.zip"
 
-    # - name: 'FTP Upload: ZIP Release'
-    #   uses: SamKirkland/FTP-Deploy-Action@4.3.5
-    #   with:
-    #     server: ${{ secrets.FTP_HOST }}
-    #     username: ${{ secrets.FTP_USER }}
-    #     password: ${{ secrets.FTP_PASSWORD }}
-    #     local-dir: ftp/
-    #     server-dir: ${{ secrets.FTP_DIRECTORY }}
-    #     protocol: ftps
-    #     dangerous-clean-slate: true
-    #   continue-on-error: true
+    - name: 'FTP Upload: ZIP Release'
+      uses: SamKirkland/FTP-Deploy-Action@4.4.0
+      with:
+        server: ${{ secrets.FTP_HOST }}
+        username: ${{ secrets.FTP_USER }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        local-dir: ftp/
+        server-dir: ${{ secrets.FTP_DIRECTORY }}
+        protocol: ftps-legacy
+        port: 990
+        dangerous-clean-slate: true
+      continue-on-error: true
 
     - name: 'Chocolatey push reportgenerator.portable'
       run: .$env:USERPROFILE\.nuget\packages\chocolatey\2.7.4\tools\chocolateyInstall\choco.exe push reportgenerator.portable.${{ env.Version }}.nupkg --apikey ${{ secrets.CHOCOLATEYAPIKEY }} --source https://push.chocolatey.org/
