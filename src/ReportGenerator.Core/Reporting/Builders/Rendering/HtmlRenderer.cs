@@ -1472,7 +1472,7 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
 
             foreach (var riskHotspot in riskHotspots.Take(20))
             {
-                string filenameColumn = riskHotspot.Class.Name;
+                string filenameColumn = WebUtility.HtmlEncode(riskHotspot.Class.Name);
 
                 if (!this.onlySummary)
                 {
@@ -1579,7 +1579,7 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
                 throw new ArgumentNullException(nameof(@class));
             }
 
-            string filenameColumn = @class.Name;
+            string filenameColumn = WebUtility.HtmlEncode(@class.Name);
 
             var historicCoverages = this.FilterHistoricCoverages(@class.HistoricCoverages, 10);
             var lineCoverageHistory = historicCoverages.Select(h => h.CoverageQuota);
