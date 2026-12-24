@@ -147,7 +147,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                 .ToArray();
 
             var linesOfFile = lines
-                .Where(line => line.Attribute("type").Value == "stmt")
+                .Where(line => line.Attribute("type").Value == "stmt" || IsIstanbulCondition(line))
                 .Select(line => new
                 {
                     LineNumber = int.Parse(line.Attribute("num").Value, CultureInfo.InvariantCulture),
@@ -213,6 +213,12 @@ namespace Palmmedia.ReportGenerator.Core.Parser
 
                 int lineNumber = int.Parse(line.Attribute("num").Value, CultureInfo.InvariantCulture);
 
+                if (IsIstanbulCondition(line))
+                {
+                    result[lineNumber] = GetIstanbulBranches(line, lineNumber);
+                    continue;
+                }
+
                 int negativeBrancheCovered = line.Attribute("falsecount").Value.ParseLargeInteger();
                 int positiveBrancheCovered = line.Attribute("truecount").Value.ParseLargeInteger();
 
@@ -251,6 +257,46 @@ namespace Palmmedia.ReportGenerator.Core.Parser
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Determines whether the given line is a condition written by Istanbul (e.g. Jest, Vitest, nyc).
+        /// OpenClover writes a separate 'stmt' element for the line and no 'count' for the condition.
+        /// Istanbul only writes one element per line, which contains the visits of the line in 'count'.
+        /// </summary>
+        /// <param name="line">The line element.</param>
+        /// <returns>True if the line is a condition written by Istanbul.</returns>
+        private static bool IsIstanbulCondition(XElement line)
+        {
+            return line.Attribute("type").Value == "cond" && line.Attribute("count") != null;
+        }
+
+        /// <summary>
+        /// Gets the branches of a condition written by Istanbul.
+        /// Here 'truecount' is the number of covered branches and 'falsecount' the number of uncovered branches.
+        /// </summary>
+        /// <param name="line">The line element.</param>
+        /// <param name="lineNumber">The line number.</param>
+        /// <returns>The branches.</returns>
+        private static ICollection<Branch> GetIstanbulBranches(XElement line, int lineNumber)
+        {
+            int numberOfCoveredBranches = line.Attribute("truecount").Value.ParseLargeInteger();
+            int numberOfTotalBranches = numberOfCoveredBranches + line.Attribute("falsecount").Value.ParseLargeInteger();
+
+            var branches = new HashSet<Branch>();
+
+            for (int i = 0; i < numberOfTotalBranches; i++)
+            {
+                string identifier = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{0}_{1}",
+                    lineNumber,
+                    i);
+
+                branches.Add(new Branch(i < numberOfCoveredBranches ? 1 : 0, identifier));
+            }
+
+            return branches;
         }
 
         /// <summary>

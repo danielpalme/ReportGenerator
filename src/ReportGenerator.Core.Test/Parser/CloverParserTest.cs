@@ -132,6 +132,46 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             Assert.Equal(2, codeElements.Count());
         }
 
+        /// <summary>
+        /// Istanbul (Jest, Vitest, nyc) writes a line with branches only as 'cond' element with the visits in 'count'.
+        /// 'truecount' and 'falsecount' contain the number of covered and uncovered branches.
+        /// </summary>
+        [Fact]
+        public void IstanbulConditionTest()
+        {
+            var report = XDocument.Parse(@"<?xml version=""1.0"" encoding=""UTF-8""?>
+<coverage generated=""1500242170615"" clover=""3.2.0"">
+  <project timestamp=""1500242170615"" name=""All files"">
+    <file name=""test.ts"" path=""C:\temp\test.ts"">
+      <line num=""1"" count=""1"" type=""stmt""/>
+      <line num=""2"" count=""5"" type=""cond"" truecount=""2"" falsecount=""0""/>
+      <line num=""3"" count=""4"" type=""cond"" truecount=""1"" falsecount=""1""/>
+      <line num=""4"" count=""0"" type=""stmt""/>
+      <line num=""5"" count=""0"" type=""cond"" truecount=""0"" falsecount=""3""/>
+    </file>
+  </project>
+</coverage>");
+
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            var file = new CloverParser(filter, filter, filter).Parse(report)
+                .Assemblies.Single()
+                .Classes.Single()
+                .Files.Single();
+
+            Assert.Equal(new[] { -1, 1, 5, 4, 0, 0 }, file.LineCoverage);
+            Assert.Equal(5, file.CoverableLines);
+            Assert.Equal(3, file.CoveredLines);
+
+            Assert.Equal(LineVisitStatus.Covered, file.LineVisitStatus[2]);
+            Assert.Equal(LineVisitStatus.PartiallyCovered, file.LineVisitStatus[3]);
+            Assert.Equal(LineVisitStatus.NotCovered, file.LineVisitStatus[5]);
+
+            Assert.Equal(7, file.TotalBranches);
+            Assert.Equal(3, file.CoveredBranches);
+        }
+
         private static CodeFile GetFile(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
                 .Single(a => a.Name == "test").Classes
                 .Single(c => c.Name == className).Files
