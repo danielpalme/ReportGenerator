@@ -255,5 +255,8 @@ jobs:
       with:
         operation: publish
         auth-type: actions-oidc
+        publisher-id: Palmmedia
+        extension-id: reportgenerator
+        use: vsix
         vsix-file: Palmmedia.reportgenerator-${{ env.Version }}.vsix
       continue-on-error: true
