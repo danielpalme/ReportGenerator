@@ -272,7 +272,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser.Analysis
 
             Assert.Null(sut.TotalLines);
 
-            var fileAnalysis = sut.AnalyzeFile(new CachingFileReader(new LocalFileReader(), 0, null));
+            var fileAnalysis = sut.AnalyzeFile(new CachingFileReader(new LocalFileReader(new[] { FileManager.GetCSharpCodeDirectory() }, false), 0, null));
 
             Assert.NotNull(fileAnalysis);
             Assert.Null(fileAnalysis.Error);
@@ -434,7 +434,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser.Analysis
             Assert.Contains(testMethod, sut.TestMethods);
 
             // using AnalyseFile() to retrieve merged coverage by test method
-            var lineAnalyses = sut.AnalyzeFile(new CachingFileReader(new LocalFileReader(), 0, null)).Lines;
+            var lineAnalyses = sut.AnalyzeFile(new CachingFileReader(new LocalFileReader(new[] { FileManager.GetCSharpCodeDirectory() }, false), 0, null)).Lines;
             var testMethodCoverage = lineAnalyses.Take(9).Select(l => l.LineCoverageByTestMethod).ToArray();
 
             Assert.True(testMethodCoverage.All(coverage => coverage.ContainsKey(testMethod)), "All lines should be covered by given test method");

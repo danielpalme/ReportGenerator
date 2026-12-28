@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -7,18 +8,20 @@ namespace Palmmedia.ReportGenerator.Core.Test
 {
     public class FileManager
     {
-        private const string TEMPDIRECTORY = @"C:\temp";
+        private const string TEMPDIRECTORY_Windows = @"C:\temp";
+        private const string TEMPDIRECTORY_Unix = @"/tmp";
 
         private static string filesDirectory;
 
         public FileManager()
         {
-            if (!Directory.Exists(TEMPDIRECTORY))
+            string tempDirectory = OperatingSystem.IsWindows() ? TEMPDIRECTORY_Windows : TEMPDIRECTORY_Unix;
+            if (!Directory.Exists(tempDirectory))
             {
-                Directory.CreateDirectory(TEMPDIRECTORY);
+                Directory.CreateDirectory(tempDirectory);
             }
 
-            string javaDir = Path.Combine(TEMPDIRECTORY, "test");
+            string javaDir = Path.Combine(tempDirectory, "test");
             if (!Directory.Exists(javaDir))
             {
                 Directory.CreateDirectory(javaDir);
@@ -34,7 +37,7 @@ namespace Palmmedia.ReportGenerator.Core.Test
 
             foreach (var fileInfo in files)
             {
-                File.Copy(fileInfo.FullName, Path.Combine(TEMPDIRECTORY, fileInfo.Name), true);
+                File.Copy(fileInfo.FullName, Path.Combine(tempDirectory, fileInfo.Name), true);
             }
 
             files = new DirectoryInfo(Path.Combine(GetJavaCodeDirectory(), "test")).GetFiles("*.java");
@@ -100,7 +103,7 @@ namespace Palmmedia.ReportGenerator.Core.Test
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .Where(attr => attr.Key == "ProjectDirectory")
             .Select(attr => attr.Value)
-            .FirstOrDefault() ?? Directory.GetCurrentDirectory() + @"..\..";
+            .FirstOrDefault() ?? Path.Combine(Directory.GetCurrentDirectory(), "..", "..");
     }
 
     [CollectionDefinition("FileManager")]

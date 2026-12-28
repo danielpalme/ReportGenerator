@@ -21,6 +21,8 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
     {
         private static readonly string FilePath1 = Path.Combine(FileManager.GetJavaReportDirectory(), "JaCoCo0.8.3.xml");
 
+        private static readonly string SourceFile = Path.Combine(FileManager.GetJavaCodeDirectory(), "test", "TestClass.java");
+
         private readonly ParserResult parserResult;
 
         public JaCoCoParserTest()
@@ -29,7 +31,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
 
             var report = XDocument.Load(FilePath1);
-            new JaCoCoReportPreprocessor(new[] { "C:\\temp" }).Execute(report);
+            new JaCoCoReportPreprocessor(new[] { FileManager.GetJavaCodeDirectory() }).Execute(report);
             this.parserResult = new JaCoCoParser(filter, filter, filter).Parse(report);
         }
 
@@ -48,7 +50,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void NumberOfLineVisitsTest()
         {
-            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, "test/TestClass", "C:\\temp\\test\\TestClass.java");
+            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, "test/TestClass", SourceFile);
             Assert.Equal(1, fileAnalysis.Lines.Single(l => l.LineNumber == 15).LineVisits);
             Assert.Equal(1, fileAnalysis.Lines.Single(l => l.LineNumber == 17).LineVisits);
             Assert.Equal(0, fileAnalysis.Lines.Single(l => l.LineNumber == 20).LineVisits);
@@ -61,7 +63,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void LineVisitStatusTest()
         {
-            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, "test/TestClass", "C:\\temp\\test\\TestClass.java");
+            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, "test/TestClass", SourceFile);
 
             var line = fileAnalysis.Lines.Single(l => l.LineNumber == 1);
             Assert.Equal(LineVisitStatus.NotCoverable, line.LineVisitStatus);
@@ -128,7 +130,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void MethodMetricsTest()
         {
-            var metrics = this.parserResult.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "test/TestClass").Files.Single(f => f.Path == "C:\\temp\\test\\TestClass.java").MethodMetrics;
+            var metrics = this.parserResult.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "test/TestClass").Files.Single(f => f.Path == SourceFile).MethodMetrics;
 
             Assert.Equal(4, metrics.Count());
             Assert.Equal("<init>()V", metrics.ElementAt(2).FullName);
@@ -146,7 +148,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void CodeElementsTest()
         {
-            var codeElements = GetFile(this.parserResult.Assemblies, "test/TestClass", "C:\\temp\\test\\TestClass.java").CodeElements;
+            var codeElements = GetFile(this.parserResult.Assemblies, "test/TestClass", SourceFile).CodeElements;
             Assert.Equal(4, codeElements.Count());
         }
 
@@ -155,10 +157,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
                 .Single(c => c.Name == className).Files
                 .Single(f => f.Path == fileName);
 
-        private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
-                .Single(a => a.Name == "test").Classes
-                .Single(c => c.Name == className).Files
-                .Single(f => f.Path == fileName)
-                .AnalyzeFile(new CachingFileReader(new LocalFileReader(), 0, null));
+        private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) =>
+            GetFile(assemblies, className, fileName).AnalyzeFile(new CachingFileReader(new LocalFileReader(), 0, null));
     }
 }

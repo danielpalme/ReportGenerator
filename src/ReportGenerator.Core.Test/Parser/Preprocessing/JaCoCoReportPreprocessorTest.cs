@@ -22,22 +22,23 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser.Preprocessing
         public void Execute_FullFilePathApplied()
         {
             XDocument report = XDocument.Load(FilePath);
+            string sourceDirectory = FileManager.GetJavaCodeDirectory();
 
-            new JaCoCoReportPreprocessor(new[] { "C:\\temp\\" }).Execute(report);
+            new JaCoCoReportPreprocessor(new[] { sourceDirectory }).Execute(report);
 
             var sourcefilenameAttributesOfClasses = report.Root.Element("package").Elements("class")
                 .Select(e => e.Attribute("sourcefilename").Value)
                 .ToArray();
 
             Assert.True(sourcefilenameAttributesOfClasses.Length > 0);
-            Assert.True(sourcefilenameAttributesOfClasses.All(f => f.StartsWith("C:\\temp\\")));
+            Assert.All(sourcefilenameAttributesOfClasses, f => Assert.StartsWith(sourceDirectory + Path.DirectorySeparatorChar, f));
 
             var nameAttributesOfSourceFiles = report.Root.Element("package").Elements("sourcefile")
                 .Select(e => e.Attribute("name").Value)
                 .ToArray();
 
             Assert.True(nameAttributesOfSourceFiles.Length > 0);
-            Assert.True(nameAttributesOfSourceFiles.All(f => f.StartsWith("C:\\temp\\")));
+            Assert.All(nameAttributesOfSourceFiles, f => Assert.StartsWith(sourceDirectory + Path.DirectorySeparatorChar, f));
 
         }
     }

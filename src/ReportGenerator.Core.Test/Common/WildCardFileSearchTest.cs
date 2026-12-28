@@ -28,19 +28,26 @@ namespace Palmmedia.ReportGenerator.Core.Test.Common
         [Fact]
         public void GetFiles_FilePatternInvalid_ArgumentException()
         {
-            Assert.Throws<ArgumentException>(() => WildCardFileSearch.GetFiles("\t").ToArray());
+            Assert.Throws<ArgumentException>(() => WildCardFileSearch.GetFiles("\0").ToArray());
         }
 
         [Fact]
         public void GetFiles_OnlyDriveWithoutFilePattern_ArgumentException()
         {
-            Assert.Throws<ArgumentException>(() => WildCardFileSearch.GetFiles("C:\\").ToArray());
+            Assert.Throws<ArgumentException>(() => WildCardFileSearch.GetFiles(Path.GetPathRoot(Path.GetFullPath("."))).ToArray());
         }
 
         [Fact]
         public void GetFiles_OnlyUNCPathWithoutFilePattern_ArgumentException()
         {
-            Assert.Throws<ArgumentException>(() => WildCardFileSearch.GetFiles("\\test").ToArray());
+            if (OperatingSystem.IsWindows())
+            {
+                Assert.Throws<ArgumentException>(() => WildCardFileSearch.GetFiles("\\test").ToArray());
+            }
+            else
+            {
+                Assert.Empty(WildCardFileSearch.GetFiles("\\test"));
+            }
         }
 
         [Fact]
@@ -78,7 +85,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Common
         [Fact]
         public void GetFiles_RelativePath_DllFound()
         {
-            var files = WildCardFileSearch.GetFiles("..\\*\\*.dll").ToArray();
+            var files = WildCardFileSearch.GetFiles(Path.Combine("..", "*", "*.dll")).ToArray();
             Assert.Contains(files, f => f.EndsWith(this.GetType().Assembly.GetName().Name + ".dll", StringComparison.OrdinalIgnoreCase));
         }
 

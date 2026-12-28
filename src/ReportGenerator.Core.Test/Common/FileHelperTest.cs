@@ -12,7 +12,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Common
         [MemberData(nameof(Encodings))]
         public void GetEncoding(string file, Encoding encoding)
         {
-            string path = Path.Combine("Common\\Encodings", file);
+            string path = Path.Combine("Common", "Encodings", file);
 
             var detectedEncoding = FileHelper.GetEncoding(path);
 

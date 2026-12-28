@@ -20,6 +20,8 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
     {
         private static readonly string FilePath = Path.Combine(FileManager.GetCPlusPlusReportDirectory(), "gcov", "branch_unconditional", "main.cpp.gcov");
 
+        private static readonly string SourceFile = Path.Combine(FileManager.GetCPlusPlusCodeDirectory(), "main.cpp");
+
         private readonly ParserResult parserResult;
 
         public GCovParserTest()
@@ -28,7 +30,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
 
             var lines = File.ReadAllLines(FilePath);
-            new GCovReportPreprocessor(new[] { "C:\\temp" }).Execute(lines);
+            new GCovReportPreprocessor(new[] { FileManager.GetCPlusPlusCodeDirectory() }).Execute(lines);
             this.parserResult = new GCovParser(filter, filter, filter).Parse(lines);
         }
 
@@ -47,7 +49,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void NumberOfLineVisitsTest()
         {
-            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, "C:\\temp\\main.cpp", "C:\\temp\\main.cpp");
+            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, SourceFile, SourceFile);
             Assert.Equal(-1, fileAnalysis.Lines.Single(l => l.LineNumber == 1).LineVisits);
             Assert.Equal(1, fileAnalysis.Lines.Single(l => l.LineNumber == 3).LineVisits);
             Assert.Equal(0, fileAnalysis.Lines.Single(l => l.LineNumber == 8).LineVisits);
@@ -59,7 +61,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void LineVisitStatusTest()
         {
-            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, "C:\\temp\\main.cpp", "C:\\temp\\main.cpp");
+            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, SourceFile, SourceFile);
 
             var line = fileAnalysis.Lines.Single(l => l.LineNumber == 1);
             Assert.Equal(LineVisitStatus.NotCoverable, line.LineVisitStatus);
@@ -86,7 +88,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void FilesOfClassTest()
         {
-            Assert.Single(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\main.cpp").Files);
+            Assert.Single(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == SourceFile).Files);
         }
 
         /// <summary>
@@ -113,7 +115,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void GetCoverableLinesOfClassTest()
         {
-            Assert.Equal(11, this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\main.cpp").CoverableLines);
+            Assert.Equal(11, this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == SourceFile).CoverableLines);
         }
 
         /// <summary>
@@ -122,7 +124,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void GetCoverageQuotaOfClassTest()
         {
-            Assert.Equal(81.8m, this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\main.cpp").CoverageQuota);
+            Assert.Equal(81.8m, this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == SourceFile).CoverageQuota);
         }
 
         /// <summary>
@@ -131,7 +133,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void MethodMetricsTest()
         {
-            Assert.Empty(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\main.cpp").Files.Single(f => f.Path == "C:\\temp\\main.cpp").MethodMetrics);
+            Assert.Empty(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == SourceFile).Files.Single(f => f.Path == SourceFile).MethodMetrics);
         }
 
         /// <summary>
@@ -140,7 +142,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void CodeElementsTest()
         {
-            var codeElements = GetFile(this.parserResult.Assemblies, "C:\\temp\\main.cpp", "C:\\temp\\main.cpp").CodeElements;
+            var codeElements = GetFile(this.parserResult.Assemblies, SourceFile, SourceFile).CodeElements;
             Assert.Equal(2, codeElements.Count());
         }
 

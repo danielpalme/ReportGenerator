@@ -157,7 +157,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void MethodMetricsTest()
         {
-            var metrics = this.javaParserResult.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "test.TestClass").Files.Single(f => f.Path == "C:\\temp\\test\\TestClass.java").MethodMetrics.ToArray();
+            var metrics = this.javaParserResult.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "test.TestClass").Files.Single(f => f.Path == "C:\\temp\\test\\TestClass.java".Replace('\\', Path.DirectorySeparatorChar)).MethodMetrics.ToArray();
 
             Assert.Equal(4, metrics.Count());
 
@@ -196,7 +196,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             var methodMetrics = csharpParserResult
                 .Assemblies.Single(a => a.Name == assemblyName)
                 .Classes.Single(c => c.Name == className)
-                .Files.Single(f => f.Path == filePath)
+                .Files.Single(f => f.Path == filePath.Replace('\\', Path.DirectorySeparatorChar))
                 .MethodMetrics.ToArray();
 
             Assert.Equal(expectedMethodMetrics, methodMetrics.Length);
@@ -546,13 +546,11 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         private static CodeFile GetFile(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
                 .Single(a => a.Name == "test").Classes
                 .Single(c => c.Name == className).Files
-                .Single(f => f.Path == fileName);
+                .Single(f => f.Path == fileName.Replace('\\', Path.DirectorySeparatorChar));
 
-        private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
-                .Single(a => a.Name == "test").Classes
-                .Single(c => c.Name == className).Files
-                .Single(f => f.Path == fileName)
-                .AnalyzeFile(new CachingFileReader(new LocalFileReader(), 0, null));
+        private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) =>
+            GetFile(assemblies, className, fileName)
+                .AnalyzeFile(new CachingFileReader(new LocalFileReader(new[] { FileManager.GetJavaCodeDirectory() }, false), 0, null));
 
         private static ParserResult ParseReport(string filePath)
         {

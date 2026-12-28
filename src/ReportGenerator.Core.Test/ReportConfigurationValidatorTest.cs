@@ -108,7 +108,7 @@ namespace Palmmedia.ReportGenerator.Core.Test
         {
             var configuration = new ReportConfiguration(
                 new[] { ReportPath },
-                "C:\\temp:?$",
+                "invalid\0path",
                 System.Array.Empty<string>(),
                 null,
                 new[] { "Latex" },
@@ -152,7 +152,7 @@ namespace Palmmedia.ReportGenerator.Core.Test
                 new[] { ReportPath },
                 "C:\\temp",
                 System.Array.Empty<string>(),
-                "C:\\temp:?$",
+                "invalid\0path",
                 new[] { "Latex" },
                 System.Array.Empty<string>(),
                 new[] { "+Test", "-Test" },

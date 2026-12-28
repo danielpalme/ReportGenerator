@@ -106,8 +106,8 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void FilesOfClassTest()
         {
-            Assert.Single(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\TestClass.cs").Files);
-            Assert.Single(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\PartialClass.cs").Files);
+            Assert.Single(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == NormalizePath("C:\\temp\\TestClass.cs")).Files);
+            Assert.Single(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == NormalizePath("C:\\temp\\PartialClass.cs")).Files);
         }
 
         /// <summary>
@@ -134,7 +134,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void GetCoverableLinesOfClassTest()
         {
-            Assert.Equal(20, this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\AbstractClass.cs").CoverableLines);
+            Assert.Equal(20, this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == NormalizePath("C:\\temp\\AbstractClass.cs")).CoverableLines);
         }
 
         /// <summary>
@@ -143,7 +143,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void GetCoverageQuotaOfClassTest()
         {
-            Assert.Equal(100m, this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\PartialClassWithAutoProperties.cs").CoverageQuota);
+            Assert.Equal(100m, this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == NormalizePath("C:\\temp\\PartialClassWithAutoProperties.cs")).CoverageQuota);
         }
 
         /// <summary>
@@ -152,7 +152,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void MethodMetricsTest()
         {
-            Assert.Empty(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == "C:\\temp\\TestClass.cs").Files.Single(f => f.Path == "C:\\temp\\TestClass.cs").MethodMetrics);
+            Assert.Empty(this.parserResult.Assemblies.Single(a => a.Name == "Default").Classes.Single(c => c.Name == NormalizePath("C:\\temp\\TestClass.cs")).Files.Single(f => f.Path == NormalizePath("C:\\temp\\TestClass.cs")).MethodMetrics);
         }
 
         /// <summary>
@@ -175,10 +175,12 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             Assert.Equal("System.Void Test.AsyncClass/<SendAsync>d__0::MoveNext()", codeElements.First().Name);
         }
 
+        private static string NormalizePath(string path) => path.Replace('\\', Path.DirectorySeparatorChar);
+
         private static CodeFile GetFile(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
                 .Single(a => a.Name == "Default").Classes
-                .Single(c => c.Name == className).Files
-                .Single(f => f.Path == fileName);
+                .Single(c => c.Name == NormalizePath(className)).Files
+                .Single(f => f.Path == NormalizePath(fileName));
 
         /// <summary>
         /// A test for DA lines with a checksum (DA:<line>,<count>,<checksum>)
@@ -361,10 +363,8 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
             Assert.Equal(4, methods.Single(m => m.Name == "book.c:idle").LastLine);
         }
 
-        private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies
-                .Single(a => a.Name == "Default").Classes
-                .Single(c => c.Name == className).Files
-                .Single(f => f.Path == fileName)
-                .AnalyzeFile(new CachingFileReader(new LocalFileReader(), 0, null));
+        private static FileAnalysis GetFileAnalysis(IEnumerable<Assembly> assemblies, string className, string fileName) =>
+            GetFile(assemblies, className, fileName)
+                .AnalyzeFile(new CachingFileReader(new LocalFileReader(new[] { FileManager.GetCSharpCodeDirectory() }, false), 0, null));
     }
 }

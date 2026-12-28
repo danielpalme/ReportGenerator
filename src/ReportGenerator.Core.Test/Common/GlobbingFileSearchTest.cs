@@ -48,7 +48,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Common
         [Fact]
         public void GetFiles_RelativePath_DllFound()
         {
-            var files = GlobbingFileSearch.GetFiles("..\\*\\*.dll").ToArray();
+            var files = GlobbingFileSearch.GetFiles(Path.Combine("..", "*", "*.dll")).ToArray();
             Assert.Contains(files, f => f.EndsWith(this.GetType().Assembly.GetName().Name + ".dll", StringComparison.OrdinalIgnoreCase));
         }
 

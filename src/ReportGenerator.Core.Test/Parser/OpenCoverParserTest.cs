@@ -311,6 +311,6 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
                 .Single(a => a.Name == "Test").Classes
                 .Single(c => c.Name == className).Files
                 .Single(f => f.Path == fileName)
-                .AnalyzeFile(new CachingFileReader(new LocalFileReader(), 0, null));
+                .AnalyzeFile(new CachingFileReader(new LocalFileReader(new[] { FileManager.GetCSharpCodeDirectory() }, false), 0, null));
     }
 }

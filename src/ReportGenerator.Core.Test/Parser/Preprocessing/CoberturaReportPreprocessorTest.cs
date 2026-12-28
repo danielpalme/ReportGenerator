@@ -24,6 +24,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser.Preprocessing
         public void Execute_FullFilePathApplied()
         {
             XDocument report = XDocument.Load(SingleSourceFilePath);
+            report.Descendants("source").Single().Value = FileManager.GetJavaCodeDirectory();
 
             new CoberturaReportPreprocessor().Execute(report);
 
@@ -36,7 +37,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser.Preprocessing
                 .ToArray();
 
             Assert.True(filesPaths.Length > 0);
-            Assert.True(filesPaths.All(f => f.StartsWith("C:\\temp\\")));
+            Assert.All(filesPaths, f => Assert.StartsWith(FileManager.GetJavaCodeDirectory() + Path.DirectorySeparatorChar, f));
         }
 
         /// <summary>
@@ -46,6 +47,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser.Preprocessing
         public void Execute_FullFilePathApplied_MultiSource()
         {
             XDocument report = XDocument.Load(MultiSourceFilePath);
+            report.Descendants("source").Last().Value = FileManager.GetJavaCodeDirectory();
 
             new CoberturaReportPreprocessor().Execute(report);
 
@@ -58,7 +60,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser.Preprocessing
                 .ToArray();
 
             Assert.True(filesPaths.Length > 0);
-            Assert.True(filesPaths.All(f => f.StartsWith("C:\\temp\\")));
+            Assert.All(filesPaths, f => Assert.StartsWith(FileManager.GetJavaCodeDirectory() + Path.DirectorySeparatorChar, f));
         }
     }
 }
