@@ -50,14 +50,6 @@ jobs:
     - name: 'Compile Solution'
       run: msbuild '${{ env.solution }}' /p:configuration='${{ env.buildConfiguration }}' /p:platform='${{ env.buildPlatform }}'
 
-    - name: dotnet publish Console.NetCore 8.0
-      run: dotnet publish -c ${{ env.BuildConfiguration }} -f net8.0 ReportGenerator.Console.NetCore.csproj
-      working-directory: src/ReportGenerator.Console.NetCore
-
-    - name: dotnet publish Console.NetCore 9.0
-      run: dotnet publish -c ${{ env.BuildConfiguration }} -f net9.0 ReportGenerator.Console.NetCore.csproj
-      working-directory: src/ReportGenerator.Console.NetCore
-
     - name: dotnet publish Console.NetCore 10.0
       run: dotnet publish -c ${{ env.BuildConfiguration }} -f net10.0 ReportGenerator.Console.NetCore.csproj
       working-directory: src/ReportGenerator.Console.NetCore
@@ -65,14 +57,6 @@ jobs:
     - name: dotnet publish Console.NetCore 11.0
       run: dotnet publish -c ${{ env.BuildConfiguration }} -f net11.0 ReportGenerator.Console.NetCore.csproj
       working-directory: src/ReportGenerator.Console.NetCore
-
-    - name: dotnet publish DotnetGlobalTool 8.0
-      run: dotnet publish -c ${{ env.BuildConfiguration }} -f net8.0 ReportGenerator.DotnetGlobalTool.csproj
-      working-directory: src/ReportGenerator.DotnetGlobalTool
-
-    - name: dotnet publish DotnetGlobalTool 9.0
-      run: dotnet publish -c ${{ env.BuildConfiguration }} -f net9.0 ReportGenerator.DotnetGlobalTool.csproj
-      working-directory: src/ReportGenerator.DotnetGlobalTool
 
     - name: dotnet publish DotnetGlobalTool 10.0
       run: dotnet publish -c ${{ env.BuildConfiguration }} -f net10.0 ReportGenerator.DotnetGlobalTool.csproj
@@ -106,8 +90,8 @@ jobs:
 
     - name: 'Prepare VSIX release: NetCore'
       run: |
-        mkdir src/AzureDevopsTask/ReportGenerator/tools/net8.0
-        xcopy 'src\ReportGenerator.Console.NetCore\bin\Release\net8.0\publish' 'src\AzureDevopsTask\ReportGenerator\tools\net8.0' /s
+        mkdir src/AzureDevopsTask/ReportGenerator/tools/net10.0
+        xcopy 'src\ReportGenerator.Console.NetCore\bin\Release\net10.0\publish' 'src\AzureDevopsTask\ReportGenerator\tools\net10.0' /s
 
     - name: 'Prepare VSIX release: Install TFS Cross Platform Command Line Interface (tfx-cli)'
       run: npm install -g tfx-cli
@@ -128,8 +112,6 @@ jobs:
       run: |
         mkdir tmpzip
         mkdir tmpzip\net47
-        mkdir tmpzip\net8.0
-        mkdir tmpzip\net9.0
         mkdir tmpzip\net10.0
         mkdir tmpzip\net11.0
 
@@ -141,8 +123,6 @@ jobs:
         xcopy "src\ReportGenerator.Console\bin\Release\*.dll" "tmpzip\net47"
         xcopy "src\ReportGenerator.Console\bin\Release\ReportGenerator.exe" "tmpzip\net47"
         xcopy "src\ReportGenerator.Console\bin\Release\ReportGenerator.exe.config" "tmpzip\net47"
-        xcopy 'src\ReportGenerator.Console.NetCore\bin\Release\net8.0\publish\*' 'tmpzip\net8.0' /s
-        xcopy 'src\ReportGenerator.Console.NetCore\bin\Release\net9.0\publish\*' 'tmpzip\net9.0' /s
         xcopy 'src\ReportGenerator.Console.NetCore\bin\Release\net10.0\publish\*' 'tmpzip\net10.0' /s
         xcopy 'src\ReportGenerator.Console.NetCore\bin\Release\net11.0\publish\*' 'tmpzip\net11.0' /s
 
@@ -221,7 +201,7 @@ jobs:
       uses: softprops/action-gh-release@v3
       with:
         name: ReportGenerator_${{ env.Version }}
-        body: This release requires .NET Framework 4.7 or .NET 8.0/9.0/10.0/11.0
+        body: This release requires .NET Framework 4.7 or .NET 10.0/11.0
         tag_name: v${{ env.Version }}
         files: ReportGenerator_${{ env.Version }}.zip
       env:

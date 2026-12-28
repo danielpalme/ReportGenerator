@@ -42,14 +42,6 @@ dotnet reportgenerator [options]</description>
     <file src="..\..\Readme.txt" target="Readme.txt" />
     <file src="Readme_dotnet-reportgenerator-globaltool.md" target="Readme.md" />
 
-    <!-- Net8.0 ('tools\net8.0' directory) -->
-    <file src="..\..\ReportGenerator.DotnetGlobalTool\bin\Release\net8.0\publish\**\*.*" target="tools\net8.0\any" />
-    <file src="DotnetToolSettings.xml" target="tools\net8.0\any" />
-
-    <!-- Net9.0 ('tools\net9.0' directory) -->
-    <file src="..\..\ReportGenerator.DotnetGlobalTool\bin\Release\net9.0\publish\**\*.*" target="tools\net9.0\any" />
-    <file src="DotnetToolSettings.xml" target="tools\net9.0\any" />
-
     <!-- Net10.0 ('tools\net10.0' directory) -->
     <file src="..\..\ReportGenerator.DotnetGlobalTool\bin\Release\net10.0\publish\**\*.*" target="tools\net10.0\any" />
     <file src="DotnetToolSettings.xml" target="tools\net10.0\any" />

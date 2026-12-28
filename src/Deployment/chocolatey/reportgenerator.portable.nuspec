@@ -24,12 +24,6 @@
     <file src="..\..\Readme.txt" target="Readme.txt" />
     <file src="VERIFICATION.txt" target="tools\VERIFICATION.txt" />
 
-    <!-- Net8.0 ('tools\net8.0' directory) -->
-    <file src="..\..\ReportGenerator.Console.NetCore\bin\Release\net8.0\publish\**\*.*" target="tools\net8.0" />
-
-    <!-- Net9.0 ('tools\net9.0' directory) -->
-    <file src="..\..\ReportGenerator.Console.NetCore\bin\Release\net9.0\publish\**\*.*" target="tools\net9.0" />
-
     <!-- Net10.0 ('tools\net10.0' directory) -->
     <file src="..\..\ReportGenerator.Console.NetCore\bin\Release\net10.0\publish\**\*.*" target="tools\net10.0" />
 
