@@ -20,8 +20,9 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
     public class CloverParserTest
     {
         private static readonly string FilePath1 = Path.Combine(FileManager.GetJavaReportDirectory(), "Clover_OpenClover4.3.1.xml");
+        private static readonly string FilePath2 = Path.Combine(FileManager.GetOtherReportsDirectory(), "Clover_Istanbul_WithConditions.xml");
 
-        private readonly ParserResult parserResult;
+        private readonly ParserResult parserResult1, parserResult2;
 
         public CloverParserTest()
         {
@@ -30,7 +31,11 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
 
             var report = XDocument.Load(FilePath1);
             new CloverReportPreprocessor(new[] { "C:\\temp" }).Execute(report);
-            this.parserResult = new CloverParser(filter, filter, filter).Parse(report);
+            this.parserResult1 = new CloverParser(filter, filter, filter).Parse(report);
+
+            report = XDocument.Load(FilePath2);
+            new CloverReportPreprocessor(new[] { "C:\\temp" }).Execute(report);
+            this.parserResult2 = new CloverParser(filter, filter, filter).Parse(report);
         }
 
         /// <summary>
@@ -39,7 +44,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void SupportsBranchCoverage()
         {
-            Assert.True(this.parserResult.SupportsBranchCoverage);
+            Assert.True(this.parserResult1.SupportsBranchCoverage);
         }
 
         /// <summary>
@@ -48,7 +53,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void NumberOfLineVisitsTest()
         {
-            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, "TestClass", "C:\\temp\\test\\TestClass.java");
+            var fileAnalysis = GetFileAnalysis(this.parserResult1.Assemblies, "TestClass", "C:\\temp\\test\\TestClass.java");
             Assert.Equal(1, fileAnalysis.Lines.Single(l => l.LineNumber == 15).LineVisits);
             Assert.Equal(1, fileAnalysis.Lines.Single(l => l.LineNumber == 17).LineVisits);
             Assert.Equal(0, fileAnalysis.Lines.Single(l => l.LineNumber == 20).LineVisits);
@@ -61,7 +66,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void LineVisitStatusTest()
         {
-            var fileAnalysis = GetFileAnalysis(this.parserResult.Assemblies, "TestClass", "C:\\temp\\test\\TestClass.java");
+            var fileAnalysis = GetFileAnalysis(this.parserResult1.Assemblies, "TestClass", "C:\\temp\\test\\TestClass.java");
 
             var line = fileAnalysis.Lines.Single(l => l.LineNumber == 1);
             Assert.Equal(LineVisitStatus.NotCoverable, line.LineVisitStatus);
@@ -82,7 +87,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void NumberOfFilesTest()
         {
-            Assert.Equal(7, this.parserResult.Assemblies.SelectMany(a => a.Classes).SelectMany(a => a.Files).Distinct().Count());
+            Assert.Equal(7, this.parserResult1.Assemblies.SelectMany(a => a.Classes).SelectMany(a => a.Files).Distinct().Count());
         }
 
         /// <summary>
@@ -91,8 +96,8 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void FilesOfClassTest()
         {
-            Assert.Single(this.parserResult.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "TestClass").Files);
-            Assert.Single(this.parserResult.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "GenericClass").Files);
+            Assert.Single(this.parserResult1.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "TestClass").Files);
+            Assert.Single(this.parserResult1.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "GenericClass").Files);
         }
 
         /// <summary>
@@ -101,7 +106,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void ClassesInAssemblyTest()
         {
-            Assert.Equal(7, this.parserResult.Assemblies.SelectMany(a => a.Classes).Count());
+            Assert.Equal(7, this.parserResult1.Assemblies.SelectMany(a => a.Classes).Count());
         }
 
         /// <summary>
@@ -110,7 +115,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void AssembliesTest()
         {
-            Assert.Equal(2, this.parserResult.Assemblies.Count());
+            Assert.Equal(2, this.parserResult1.Assemblies.Count());
         }
 
         /// <summary>
@@ -119,7 +124,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void GetCoverableLinesOfClassTest()
         {
-            Assert.Equal(1, this.parserResult.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "AbstractClass").CoverableLines);
+            Assert.Equal(1, this.parserResult1.Assemblies.Single(a => a.Name == "test").Classes.Single(c => c.Name == "AbstractClass").CoverableLines);
         }
 
         /// <summary>
@@ -128,8 +133,31 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         [Fact]
         public void CodeElementsTest()
         {
-            var codeElements = GetFile(this.parserResult.Assemblies, "TestClass", "C:\\temp\\test\\TestClass.java").CodeElements;
+            var codeElements = GetFile(this.parserResult1.Assemblies, "TestClass", "C:\\temp\\test\\TestClass.java").CodeElements;
             Assert.Equal(2, codeElements.Count());
+        }
+
+        /// <summary>
+        /// Istanbul (Jest, Vitest, nyc) writes a line with branches only as 'cond' element with the visits in 'count'.
+        /// 'truecount' and 'falsecount' contain the number of covered and uncovered branches.
+        /// </summary>
+        [Fact]
+        public void IstanbulConditionTest()
+        {
+            var file = this.parserResult2.Assemblies.Single()
+                .Classes.Single()
+                .Files.Single();
+
+            Assert.Equal(new[] { -1, 1, 5, 4, 0, 0 }, file.LineCoverage);
+            Assert.Equal(5, file.CoverableLines);
+            Assert.Equal(3, file.CoveredLines);
+
+            Assert.Equal(LineVisitStatus.Covered, file.LineVisitStatus[2]);
+            Assert.Equal(LineVisitStatus.PartiallyCovered, file.LineVisitStatus[3]);
+            Assert.Equal(LineVisitStatus.NotCovered, file.LineVisitStatus[5]);
+
+            Assert.Equal(7, file.TotalBranches);
+            Assert.Equal(3, file.CoveredBranches);
         }
 
         private static CodeFile GetFile(IEnumerable<Assembly> assemblies, string className, string fileName) => assemblies

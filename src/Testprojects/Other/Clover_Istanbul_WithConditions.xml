@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1500242170615" clover="3.2.0">
+  <project timestamp="1500242170615" name="All files">
+    <file name="test.ts" path="C:\temp\test.ts">
+      <line num="1" count="1" type="stmt"/>
+      <line num="2" count="5" type="cond" truecount="2" falsecount="0"/>
+      <line num="3" count="4" type="cond" truecount="1" falsecount="1"/>
+      <line num="4" count="0" type="stmt"/>
+      <line num="5" count="0" type="cond" truecount="0" falsecount="3"/>
+    </file>
+  </project>
+</coverage>

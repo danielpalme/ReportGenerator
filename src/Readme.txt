@@ -70,6 +70,10 @@ For further details take a look at LICENSE.txt.
 
 CHANGELOG
 
+5.6.5.0
+
+    * New: #804 Clover: Read lines with branches in reports from Istanbul (Jest, Vitest, nyc) (contributed by @Claniel)
+
 5.6.4.0
 
     * Fix: #800 Improved logging (contributed by @gingters)
