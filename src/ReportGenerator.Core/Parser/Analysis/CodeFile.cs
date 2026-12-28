@@ -35,9 +35,9 @@ namespace Palmmedia.ReportGenerator.Core.Parser.Analysis
 
         /// <summary>
         /// Array containing the coverage information by line number.
-        /// -1: Not coverable
-        /// 0: Not visited
-        /// >0: Number of visits
+        /// -1: Not coverable.
+        /// 0: Not visited.
+        /// >0: Number of visits.
         /// </summary>
         private ILineInfo<int> lineCoverage;
 
@@ -357,7 +357,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser.Analysis
         /// </summary>
         /// <param name="firstLine">The first line.</param>
         /// <param name="lastLine">The last line.</param>
-        /// <returns>The coverage quota or <code>null</code> if not applicable.</returns>
+        /// <returns>The coverage quota or <see langword="null"/> if not applicable.</returns>
         internal decimal? CoverageQuotaInRange(int firstLine, int lastLine)
         {
             if (firstLine < 0

@@ -24,7 +24,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser.Analysis.LineCoverage
         private readonly T defaultValue;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="DictionaryBasedLineInfo&lt;T&gt;"/> class.
+        /// Initializes a new instance of the <see cref="DictionaryBasedLineInfo{T}"/> class.
         /// </summary>
         /// <param name="length">The number of elements to allocate for the internal data array. Must be non-negative.</param>
         /// <param name="defaultValue">The default value to initialize each element with.</param>

@@ -215,11 +215,11 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
         }
 
         /// <inheritdoc />
-        public void KeyValueRow(string key, string value, bool emphasized)
+        public void KeyValueRow(string key, string value, bool emphasize)
         {
             string row;
 
-            if (emphasized)
+            if (emphasize)
             {
                 row = string.Format(
                     CultureInfo.InvariantCulture,

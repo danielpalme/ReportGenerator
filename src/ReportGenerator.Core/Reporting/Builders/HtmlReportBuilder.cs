@@ -37,8 +37,8 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders
         /// <param name="fileAnalyses">The file analyses that correspond to the class.</param>
         public override void CreateClassReport(Class @class, IEnumerable<FileAnalysis> fileAnalyses)
         {
-            var htmlMode = this.ReportContext.Settings.ApplyQueryStringToAllLinks ?
-                HtmlMode.ExternalCssAndJavaScriptWithQueryStringHandling
+            var htmlMode = this.ReportContext.Settings.ApplyQueryStringToAllLinks
+                ? HtmlMode.ExternalCssAndJavaScriptWithQueryStringHandling
                 : HtmlMode.ExternalCssAndJavaScript;
 
             using (var renderer = new HtmlRenderer(
@@ -57,8 +57,8 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders
         /// <param name="summaryResult">The summary result.</param>
         public override void CreateSummaryReport(SummaryResult summaryResult)
         {
-            var htmlMode = this.ReportContext.Settings.ApplyQueryStringToAllLinks ?
-                HtmlMode.ExternalCssAndJavaScriptWithQueryStringHandling
+            var htmlMode = this.ReportContext.Settings.ApplyQueryStringToAllLinks
+                ? HtmlMode.ExternalCssAndJavaScriptWithQueryStringHandling
                 : HtmlMode.ExternalCssAndJavaScript;
 
             using (var renderer = new HtmlRenderer(

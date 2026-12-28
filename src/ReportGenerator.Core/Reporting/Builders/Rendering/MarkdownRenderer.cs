@@ -375,8 +375,8 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
             foreach (var riskHotspot in riskHotspots)
             {
                 string className = withLinks
-                ? $"[{riskHotspot.Class.DisplayName}](#{riskHotspot.Class.DisplayName.ToLowerInvariant().Replace(".", string.Empty).Replace(" ", "-")})"
-                : riskHotspot.Class.DisplayName;
+                    ? $"[{riskHotspot.Class.DisplayName}](#{riskHotspot.Class.DisplayName.ToLowerInvariant().Replace(".", string.Empty).Replace(" ", "-")})"
+                    : riskHotspot.Class.DisplayName;
 
                 this.reportTextWriter.Write(
                     "| {0} | {1} | {2} |",

@@ -99,7 +99,8 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                 .Select(f => Tuple.Create(
                     DynamicCodeCoverageClassNameParser.ParseClassName(
                         f.Attribute("type_name").Value,
-                        f.Attribute("namespace")?.Value), f))
+                        f.Attribute("namespace")?.Value),
+                    f))
                 .Where(c => this.ClassFilter.IsElementIncludedInReport(c.Item1.FullName))
                 .OrderBy(c => c.Item1.Namespace)
                 .ThenBy(c => c.Item1.Name)

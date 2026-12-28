@@ -61,8 +61,8 @@ namespace Palmmedia.ReportGenerator.Core
 
         /// <summary>
         ///  Gets or sets custom headers (e.g. authentication headers) for remote requests.
-        ///  Format: key1=value1;key2=value2
-        ///  Example: Authorization=Bearer ~JWT~
+        ///  Format: key1=value1;key2=value2.
+        ///  Example: Authorization=Bearer ~JWT~.
         /// </summary>
         public string CustomHeadersForRemoteFiles { get; set; }
 
@@ -95,7 +95,7 @@ namespace Palmmedia.ReportGenerator.Core
 
         /// <summary>
         /// Gets or sets a value indicating whether all dates should be included in charts.
-        /// If <code>false</code> consecutive elements with the same value will result in a single value in the chart.
+        /// If <see langword="false"/>, consecutive elements with the same value will result in a single value in the chart.
         /// </summary>
         public bool IncludeAllDatesInCharts { get; set; }
 

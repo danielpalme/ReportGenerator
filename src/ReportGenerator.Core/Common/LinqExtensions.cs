@@ -10,11 +10,11 @@ namespace Palmmedia.ReportGenerator.Core.Common
     internal static class LinqExtensions
     {
         /// <summary>
-        /// Creates a <see cref="HashSet&lt;T&gt;"/> from an <see cref="IEnumerable&lt;T&gt;"/>.
+        /// Creates a <see cref="HashSet{T}"/> from an <see cref="IEnumerable{T}"/>.
         /// </summary>
         /// <typeparam name="T">The type.</typeparam>
         /// <param name="input">The input.</param>
-        /// <returns>A <see cref="HashSet&lt;T&gt;"/>.</returns>
+        /// <returns>A <see cref="HashSet{T}"/>.</returns>
         internal static HashSet<T> ToHashSet<T>(this IEnumerable<T> input)
         {
             if (input == null)

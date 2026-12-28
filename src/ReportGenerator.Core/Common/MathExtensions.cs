@@ -33,7 +33,7 @@ namespace Palmmedia.ReportGenerator.Core.Common
         }
 
         /// <summary>
-        /// Creates a <see cref="HashSet&lt;T&gt;"/> from an <see cref="IEnumerable&lt;T&gt;"/>.
+        /// Creates a <see cref="HashSet{T}"/> from an <see cref="IEnumerable{T}"/>.
         /// </summary>
         /// <param name="number1">The first number.</param>
         /// <param name="number2">The second number.</param>
