@@ -179,7 +179,7 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
 
                 if (!string.IsNullOrWhiteSpace(card.Title))
                 {
-                    this.reportTextWriter.WriteLine("<div class=\"card-header\">{0}</div>", card.Title);
+                    this.reportTextWriter.WriteLine("<div class=\"card-header\">{0}</div>", WebUtility.HtmlEncode(card.Title));
                 }
 
                 this.reportTextWriter.WriteLine("<div class=\"card-body\">");
@@ -200,8 +200,8 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
                 if (card.ProRequired)
                 {
                     this.reportTextWriter.WriteLine("<div class=\"center\">");
-                    this.reportTextWriter.WriteLine("<p>{0}</p>", ReportResources.MethodCoverageProVersion);
-                    this.reportTextWriter.WriteLine("<a class=\"pro-button\" href=\"https://reportgenerator.io/pro\" target=\"_blank\">{0}</a>", ReportResources.MethodCoverageProButton);
+                    this.reportTextWriter.WriteLine("<p>{0}</p>", WebUtility.HtmlEncode(ReportResources.MethodCoverageProVersion));
+                    this.reportTextWriter.WriteLine("<a class=\"pro-button\" href=\"https://reportgenerator.io/pro\" target=\"_blank\">{0}</a>", WebUtility.HtmlEncode(ReportResources.MethodCoverageProButton));
                     this.reportTextWriter.WriteLine("</div>");
                 }
                 else
@@ -565,8 +565,8 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
 
                             this.javaScriptContent.AppendFormat(
                                 "{{ \"et\": \"{0} - {1}{2}{3}\", \"cl\": {4}, \"ucl\": {5}, \"cal\": {6}, \"tl\": {7}, \"lcq\": {8}, \"cb\": {9}, \"tb\": {10}, \"bcq\": {11}, \"cm\": {12}, \"fcm\": {13}, \"tm\": {14}, \"mcq\": {15}, \"mfcq\": {16} }}",
-                                historicCoverage.ExecutionTime.ToShortDateString(),
-                                historicCoverage.ExecutionTime.ToLongTimeString(),
+                                JavaScriptEncoder.Default.Encode(historicCoverage.ExecutionTime.ToShortDateString()),
+                                JavaScriptEncoder.Default.Encode(historicCoverage.ExecutionTime.ToLongTimeString()),
                                 string.IsNullOrEmpty(historicCoverage.Tag) ? string.Empty : " - ",
                                 JavaScriptEncoder.Default.Encode(historicCoverage.Tag ?? string.Empty),
                                 historicCoverage.CoveredLines.ToString(CultureInfo.InvariantCulture),
@@ -709,10 +709,10 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
                 string tag = tagsByBistoricCoverageExecutionTime[item];
                 this.javaScriptContent.AppendFormat(
                     "\"{0} - {1}{2}{3}\"",
-                    item.ToShortDateString(),
-                    item.ToLongTimeString(),
+                    JavaScriptEncoder.Default.Encode(item.ToShortDateString()),
+                    JavaScriptEncoder.Default.Encode(item.ToLongTimeString()),
                     string.IsNullOrEmpty(tag) ? string.Empty : " - ",
-                    tag);
+                    string.IsNullOrEmpty(tag) ? string.Empty : JavaScriptEncoder.Default.Encode(tag));
             }
 
             this.javaScriptContent.AppendLine("];");
@@ -1190,15 +1190,15 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
 
             var toolTips = filteredHistoricCoverages.Select(h =>
                 string.Format(
-                    "'<h3>{0} - {1}</h3>{2}{3}{4}{5}{6}{7}'",
-                    h.ExecutionTime.ToShortDateString(),
-                    h.ExecutionTime.ToLongTimeString(),
+                    "<h3>{0} - {1}</h3>{2}{3}{4}{5}{6}{7}",
+                    WebUtility.HtmlEncode(h.ExecutionTime.ToShortDateString()),
+                    WebUtility.HtmlEncode(h.ExecutionTime.ToLongTimeString()),
                     h.CoverageQuota.HasValue ? string.Format(CultureInfo.InvariantCulture, "<br /><span class=\"linecoverage\"></span> {0} {1}% ({2}/{3})", WebUtility.HtmlEncode(ReportResources.Coverage2), h.CoverageQuota.Value, h.CoveredLines, h.CoverableLines) : null,
                     h.BranchCoverageQuota.HasValue ? string.Format(CultureInfo.InvariantCulture, "<br /><span class=\"branchcoverage\"></span> {0} {1}% ({2}/{3})", WebUtility.HtmlEncode(ReportResources.BranchCoverage2), h.BranchCoverageQuota.Value, h.CoveredBranches, h.TotalBranches) : null,
                     methodCoverageAvailable && h.CodeElementCoverageQuota.HasValue ? string.Format(CultureInfo.InvariantCulture, "<br /><span class=\"codeelementcoverage\"></span> {0} {1}% ({2}/{3})", WebUtility.HtmlEncode(ReportResources.CodeElementCoverageQuota2), h.CodeElementCoverageQuota.Value, h.CoveredCodeElements, h.TotalCodeElements) : null,
                     methodCoverageAvailable && h.FullCodeElementCoverageQuota.HasValue ? string.Format(CultureInfo.InvariantCulture, "<br /><span class=\"fullcodeelementcoverage\"></span> {0} {1}% ({2}/{3})", WebUtility.HtmlEncode(ReportResources.FullCodeElementCoverageQuota), h.FullCodeElementCoverageQuota.Value, h.FullCoveredCodeElements, h.TotalCodeElements) : null,
                     string.Format(CultureInfo.InvariantCulture, "<br />{0} {1}", WebUtility.HtmlEncode(ReportResources.TotalLines), h.TotalLines),
-                    h.Tag != null ? string.Format(CultureInfo.InvariantCulture, "<br />{0} {1}", WebUtility.HtmlEncode(ReportResources.Tag), h.Tag) : string.Empty));
+                    h.Tag != null ? string.Format(CultureInfo.InvariantCulture, "<br />{0} {1}", WebUtility.HtmlEncode(ReportResources.Tag), WebUtility.HtmlEncode(h.Tag)) : string.Empty));
 
             this.reportTextWriter.WriteLine("<script type=\"text/javascript\">/* <![CDATA[ */ ");
 
@@ -1209,7 +1209,7 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
 
             this.reportTextWriter.WriteLine(
                  "    \"tooltips\" : [{0}]",
-                 string.Join(",", toolTips));
+                 string.Join(",", toolTips.Select(t => $"'{JavaScriptEncoder.Default.Encode(t)}'")));
             this.reportTextWriter.WriteLine("};");
             this.reportTextWriter.WriteLine(" /* ]]> */ </script>");
         }
@@ -1242,18 +1242,18 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
 
                     if (currentHistoricCoverage.Tag != null)
                     {
-                        lastestTag = $" ({WebUtility.HtmlEncode(ReportResources.Tag)} {currentHistoricCoverage.Tag})";
+                        lastestTag = $" ({WebUtility.HtmlEncode(ReportResources.Tag)} {WebUtility.HtmlEncode(currentHistoricCoverage.Tag)})";
                     }
 
                     if (previousHistoricCoverage.Tag != null)
                     {
-                        previousTag = $" ({WebUtility.HtmlEncode(ReportResources.Tag)} {previousHistoricCoverage.Tag})";
+                        previousTag = $" ({WebUtility.HtmlEncode(ReportResources.Tag)} {WebUtility.HtmlEncode(previousHistoricCoverage.Tag)})";
                     }
 
                     StringBuilder diffToolTip = new StringBuilder();
                     diffToolTip.Append($"<h3>{WebUtility.HtmlEncode(ReportResources.CoverageDelta)}</h3>");
-                    diffToolTip.Append($"<br/>{WebUtility.HtmlEncode(ReportResources.Current)}: {currentHistoricCoverage.ExecutionTime.ToShortDateString()} - {currentHistoricCoverage.ExecutionTime.ToLongTimeString()}{lastestTag}");
-                    diffToolTip.Append($"<br/>{WebUtility.HtmlEncode(ReportResources.Previous)}: {previousHistoricCoverage.ExecutionTime.ToShortDateString()} - {previousHistoricCoverage.ExecutionTime.ToLongTimeString()}{previousTag}");
+                    diffToolTip.Append($"<br/>{WebUtility.HtmlEncode(ReportResources.Current)}: {WebUtility.HtmlEncode(currentHistoricCoverage.ExecutionTime.ToShortDateString())} - {WebUtility.HtmlEncode(currentHistoricCoverage.ExecutionTime.ToLongTimeString())}{lastestTag}");
+                    diffToolTip.Append($"<br/>{WebUtility.HtmlEncode(ReportResources.Previous)}: {WebUtility.HtmlEncode(previousHistoricCoverage.ExecutionTime.ToShortDateString())} - {WebUtility.HtmlEncode(previousHistoricCoverage.ExecutionTime.ToLongTimeString())}{previousTag}");
                     diffToolTip.Append("<br />");
 
                     if (currentHistoricCoverage.CoverageQuota.HasValue && previousHistoricCoverage.CoverageQuota.HasValue)
@@ -1407,7 +1407,7 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
 
                     this.reportTextWriter.WriteLine(
                          "    \"tooltips\" : [{0}]",
-                         string.Join(",", toolTips.Select(t => $"'{t}'")));
+                         string.Join(",", toolTips.Select(t => $"'{JavaScriptEncoder.Default.Encode(t)}'")));
                     this.reportTextWriter.WriteLine("};");
                     this.reportTextWriter.WriteLine(" /* ]]> */ </script>");
                 }
@@ -1665,9 +1665,9 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
                 CultureInfo.InvariantCulture,
                 "<div class=\"footer\">{0} ReportGenerator {1}<br />{2} - {3}<br /><a href=\"https://github.com/danielpalme/ReportGenerator\">GitHub</a> | <a href=\"https://reportgenerator.io\">reportgenerator.io</a></div>",
                 WebUtility.HtmlEncode(ReportResources.GeneratedBy),
-                typeof(IReportBuilder).Assembly.GetName().Version,
-                DateTime.Now.ToShortDateString(),
-                DateTime.Now.ToLongTimeString()));
+                WebUtility.HtmlEncode(typeof(IReportBuilder).Assembly.GetName().Version.ToString()),
+                WebUtility.HtmlEncode(DateTime.Now.ToShortDateString()),
+                WebUtility.HtmlEncode(DateTime.Now.ToLongTimeString())));
         }
 
         /// <inheritdoc />
@@ -1801,8 +1801,8 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
             result = string.Format(
                 CultureInfo.InvariantCulture,
                 "<div class=\"{0} ct-chart\" title=\"{1}\"><svg width=\"30\" height=\"18\" class=\"ct-chart-line\"><g class=\"ct-series ct-series-a\"><path d=\"{2}\" class=\"ct-line\"></path></g></svg></div>",
-                cssClass,
-                title,
+                WebUtility.HtmlEncode(cssClass),
+                WebUtility.HtmlEncode(title),
                 path);
 
             return result;
@@ -2081,87 +2081,87 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders.Rendering
             writer.WriteLine();
 
             writer.WriteLine("var translations = {");
-            writer.Write("'top': '{0}'", WebUtility.HtmlEncode(ReportResources.Top));
+            writer.Write("'top': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Top));
             writer.WriteLine(",");
-            writer.Write("'all': '{0}'", WebUtility.HtmlEncode(ReportResources.All));
+            writer.Write("'all': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.All));
             writer.WriteLine(",");
-            writer.Write("'assembly': '{0}'", WebUtility.HtmlEncode(ReportResources.Assembly2));
+            writer.Write("'assembly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Assembly2));
             writer.WriteLine(",");
-            writer.Write("'class': '{0}'", WebUtility.HtmlEncode(ReportResources.Class2));
+            writer.Write("'class': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Class2));
             writer.WriteLine(",");
-            writer.Write("'method': '{0}'", WebUtility.HtmlEncode(ReportResources.Method));
+            writer.Write("'method': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Method));
             writer.WriteLine(",");
-            writer.Write("'lineCoverage': '{0}'", WebUtility.HtmlEncode(ReportResources.Coverage));
+            writer.Write("'lineCoverage': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Coverage));
             writer.WriteLine(",");
-            writer.Write("'noGrouping': '{0}'", WebUtility.HtmlEncode(ReportResources.NoGrouping));
+            writer.Write("'noGrouping': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.NoGrouping));
             writer.WriteLine(",");
-            writer.Write("'byAssembly': '{0}'", WebUtility.HtmlEncode(ReportResources.ByAssembly));
+            writer.Write("'byAssembly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.ByAssembly));
             writer.WriteLine(",");
-            writer.Write("'byNamespace': '{0}'", WebUtility.HtmlEncode(ReportResources.ByNamespace));
+            writer.Write("'byNamespace': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.ByNamespace));
             writer.WriteLine(",");
-            writer.Write("'all': '{0}'", WebUtility.HtmlEncode(ReportResources.All));
+            writer.Write("'all': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.All));
             writer.WriteLine(",");
-            writer.Write("'collapseAll': '{0}'", WebUtility.HtmlEncode(ReportResources.CollapseAll));
+            writer.Write("'collapseAll': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.CollapseAll));
             writer.WriteLine(",");
-            writer.Write("'expandAll': '{0}'", WebUtility.HtmlEncode(ReportResources.ExpandAll));
+            writer.Write("'expandAll': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.ExpandAll));
             writer.WriteLine(",");
-            writer.Write("'grouping': '{0}'", WebUtility.HtmlEncode(ReportResources.Grouping));
+            writer.Write("'grouping': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Grouping));
             writer.WriteLine(",");
-            writer.Write("'filter': '{0}'", WebUtility.HtmlEncode(ReportResources.Filter));
+            writer.Write("'filter': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Filter));
             writer.WriteLine(",");
-            writer.Write("'name': '{0}'", WebUtility.HtmlEncode(ReportResources.Name));
+            writer.Write("'name': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Name));
             writer.WriteLine(",");
-            writer.Write("'covered': '{0}'", WebUtility.HtmlEncode(ReportResources.Covered));
+            writer.Write("'covered': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Covered));
             writer.WriteLine(",");
-            writer.Write("'uncovered': '{0}'", WebUtility.HtmlEncode(ReportResources.Uncovered));
+            writer.Write("'uncovered': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Uncovered));
             writer.WriteLine(",");
-            writer.Write("'coverable': '{0}'", WebUtility.HtmlEncode(ReportResources.Coverable));
+            writer.Write("'coverable': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Coverable));
             writer.WriteLine(",");
-            writer.Write("'total': '{0}'", WebUtility.HtmlEncode(ReportResources.Total));
+            writer.Write("'total': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Total));
             writer.WriteLine(",");
-            writer.Write("'coverage': '{0}'", WebUtility.HtmlEncode(ReportResources.Coverage));
+            writer.Write("'coverage': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Coverage));
             writer.WriteLine(",");
-            writer.Write("'branchCoverage': '{0}'", WebUtility.HtmlEncode(ReportResources.BranchCoverage));
+            writer.Write("'branchCoverage': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.BranchCoverage));
             writer.WriteLine(",");
-            writer.Write("'methodCoverage': '{0}'", WebUtility.HtmlEncode(ReportResources.CodeElementCoverageQuota));
+            writer.Write("'methodCoverage': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.CodeElementCoverageQuota));
             writer.WriteLine(",");
-            writer.Write("'fullMethodCoverage': '{0}'", WebUtility.HtmlEncode(ReportResources.FullCodeElementCoverageQuota));
+            writer.Write("'fullMethodCoverage': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.FullCodeElementCoverageQuota));
             writer.WriteLine(",");
-            writer.Write("'percentage': '{0}'", WebUtility.HtmlEncode(ReportResources.Percentage));
+            writer.Write("'percentage': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Percentage));
             writer.WriteLine(",");
-            writer.Write("'history': '{0}'", WebUtility.HtmlEncode(ReportResources.History));
+            writer.Write("'history': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.History));
             writer.WriteLine(",");
-            writer.Write("'compareHistory': '{0}'", WebUtility.HtmlEncode(ReportResources.CompareHistory));
+            writer.Write("'compareHistory': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.CompareHistory));
             writer.WriteLine(",");
-            writer.Write("'date': '{0}'", WebUtility.HtmlEncode(ReportResources.Date));
+            writer.Write("'date': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Date));
             writer.WriteLine(",");
-            writer.Write("'allChanges': '{0}'", WebUtility.HtmlEncode(ReportResources.AllChanges));
+            writer.Write("'allChanges': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.AllChanges));
             writer.WriteLine(",");
-            writer.Write("'selectCoverageTypes': '{0}'", WebUtility.HtmlEncode(ReportResources.SelectCoverageTypes));
+            writer.Write("'selectCoverageTypes': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.SelectCoverageTypes));
             writer.WriteLine(",");
-            writer.Write("'selectCoverageTypesAndMetrics': '{0}'", ReportResources.SelectCoverageTypesAndMetrics);
+            writer.Write("'selectCoverageTypesAndMetrics': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.SelectCoverageTypesAndMetrics));
             writer.WriteLine(",");
-            writer.Write("'coverageTypes': '{0}'", WebUtility.HtmlEncode(ReportResources.CoverageTypes));
+            writer.Write("'coverageTypes': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.CoverageTypes));
             writer.WriteLine(",");
-            writer.Write("'metrics': '{0}'", WebUtility.HtmlEncode(ReportResources.Metrics));
+            writer.Write("'metrics': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.Metrics));
             writer.WriteLine(",");
-            writer.Write("'methodCoverageProVersion': '{0}'", WebUtility.HtmlEncode(ReportResources.MethodCoverageProVersion));
+            writer.Write("'methodCoverageProVersion': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.MethodCoverageProVersion));
             writer.WriteLine(",");
-            writer.Write("'lineCoverageIncreaseOnly': '{0}'", WebUtility.HtmlEncode(ReportResources.LineCoverageIncreaseOnly));
+            writer.Write("'lineCoverageIncreaseOnly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.LineCoverageIncreaseOnly));
             writer.WriteLine(",");
-            writer.Write("'lineCoverageDecreaseOnly': '{0}'", WebUtility.HtmlEncode(ReportResources.LineCoverageDecreaseOnly));
+            writer.Write("'lineCoverageDecreaseOnly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.LineCoverageDecreaseOnly));
             writer.WriteLine(",");
-            writer.Write("'branchCoverageIncreaseOnly': '{0}'", WebUtility.HtmlEncode(ReportResources.BranchCoverageIncreaseOnly));
+            writer.Write("'branchCoverageIncreaseOnly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.BranchCoverageIncreaseOnly));
             writer.WriteLine(",");
-            writer.Write("'branchCoverageDecreaseOnly': '{0}'", WebUtility.HtmlEncode(ReportResources.BranchCoverageDecreaseOnly));
+            writer.Write("'branchCoverageDecreaseOnly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.BranchCoverageDecreaseOnly));
             writer.WriteLine(",");
-            writer.Write("'methodCoverageIncreaseOnly': '{0}'", WebUtility.HtmlEncode(ReportResources.CodeElementCoverageIncreaseOnly));
+            writer.Write("'methodCoverageIncreaseOnly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.CodeElementCoverageIncreaseOnly));
             writer.WriteLine(",");
-            writer.Write("'methodCoverageDecreaseOnly': '{0}'", WebUtility.HtmlEncode(ReportResources.CodeElementCoverageDecreaseOnly));
+            writer.Write("'methodCoverageDecreaseOnly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.CodeElementCoverageDecreaseOnly));
             writer.WriteLine(",");
-            writer.Write("'fullMethodCoverageIncreaseOnly': '{0}'", WebUtility.HtmlEncode(ReportResources.FullCodeElementCoverageIncreaseOnly));
+            writer.Write("'fullMethodCoverageIncreaseOnly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.FullCodeElementCoverageIncreaseOnly));
             writer.WriteLine(",");
-            writer.Write("'fullMethodCoverageDecreaseOnly': '{0}'", WebUtility.HtmlEncode(ReportResources.FullCodeElementCoverageDecreaseOnly));
+            writer.Write("'fullMethodCoverageDecreaseOnly': '{0}'", JavaScriptEncoder.Default.Encode(ReportResources.FullCodeElementCoverageDecreaseOnly));
             writer.WriteLine();
             writer.WriteLine("};");
 
