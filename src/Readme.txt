@@ -72,6 +72,7 @@ CHANGELOG
 
 5.6.5.0
 
+    * Fix: #663, #802: Cobertura: Classes of generic methods and nested classes were counted several times (Microsoft CodeCoverage) (contributed by @KonstantinosArch)
     * New: #804 Clover: Read lines with branches in reports from Istanbul (Jest, Vitest, nyc) (contributed by @Claniel)
 
 5.6.4.0
