@@ -160,6 +160,10 @@ namespace Palmmedia.ReportGenerator.Core.Common
             }
         }
 
+        #if NET10_0_OR_GREATER
+
+        #else
+
         /// <summary>
         /// Returns a new enumerable collection that contains the last
         /// <paramref name="count"/> elements from <paramref name="source"/>.
@@ -223,6 +227,8 @@ namespace Palmmedia.ReportGenerator.Core.Common
                 yield return list[i];
             }
         }
+
+        #endif
     }
 }
 

@@ -143,7 +143,11 @@ namespace Palmmedia.ReportGenerator.Core.Parser.FileReading
 
         private static string GetSha1Hash(string input)
         {
+            #if NET10_0_OR_GREATER
+            return string.Concat(SHA1.HashData(Encoding.UTF8.GetBytes(input)).Select(x => x.ToString("x2")).ToArray());
+            #else
             return string.Concat(new SHA1Managed().ComputeHash(Encoding.UTF8.GetBytes(input)).Select(x => x.ToString("x2")).ToArray());
+            #endif
         }
     }
 }

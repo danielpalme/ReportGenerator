@@ -56,7 +56,11 @@ namespace Palmmedia.ReportGenerator.Core.Common
             var byteOrderMark = new byte[4];
             using (var file = new FileStream(filename, FileMode.Open, FileAccess.Read))
             {
+                #if NET10_0_OR_GREATER
+                file.ReadExactly(byteOrderMark);
+                #else
                 file.Read(byteOrderMark, 0, 4);
+                #endif
             }
 
             // Analyze the BOM

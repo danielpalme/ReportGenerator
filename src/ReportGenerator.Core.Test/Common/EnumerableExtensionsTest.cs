@@ -37,6 +37,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Common
             Assert.Equal(decimal.MaxValue, values.SafeSum(i => i));
         }
 
+        #if !NET10_0_OR_GREATER
         [Theory]
         [MemberData(nameof(Encodings))]
         public void TakeLast(int numberOfElements, IEnumerable<int> input, List<int> expectedResult)
@@ -45,6 +46,7 @@ namespace Palmmedia.ReportGenerator.Core.Test.Common
 
             Assert.Equal(expectedResult, result);
         }
+        #endif
 
         public static IEnumerable<object[]> Encodings =>
             new List<object[]>
