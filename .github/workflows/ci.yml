@@ -10,6 +10,9 @@ env:
   dotnetSDKVersion: 11.0.101
   nodeVersion: 24
 
+permissions:
+  contents: read
+
 jobs:
   build:
 
@@ -17,6 +20,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
 
     - name: 'Install npm'
       uses: actions/setup-node@v7
@@ -179,6 +184,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
 
     - name: 'Install npm'
       uses: actions/setup-node@v7
