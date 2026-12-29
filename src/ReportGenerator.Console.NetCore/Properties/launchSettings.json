@@ -2,7 +2,8 @@
   "profiles": {
     "ReportGenerator.Console.NetCore": {
       "commandName": "Project",
-      "commandLineArgs": "\"-reports:..\\..\\..\\..\\..\\src\\Testprojects\\CSharp\\Reports\\Cobertura_coverlet.xml\" \"-targetdir:C:\\Users\\Daniel Palme\\Desktop\\coverage\" -reporttypes:Html; -filefilters:-*Abstract*.cs"
+      "workingDirectory": "$(ProjectDir)",
+      "commandLineArgs": "\"-reports:../../src/Testprojects/CSharp/Reports/Cobertura_coverlet.xml\" \"-targetdir:../../src/target/coverage\" -reporttypes:Html; -filefilters:-*Abstract*.cs"
     }
   }
 }
