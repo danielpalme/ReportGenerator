@@ -593,6 +593,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
         /// </summary>
         /// <param name="fileName">The name of the file.</param>
         /// <returns>The file size.</returns>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1204:Static elements should appear before instance elements", Justification = "Order makes more sense this way")]
         private static string GetHumanReadableFileSize(string fileName)
         {
             try

@@ -358,6 +358,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1204:Static elements should appear before instance elements", Justification = "Order makes more sense this way")]
         private static decimal? ParseCoberturaDecimalValue(string value)
         {
             decimal? result = null;

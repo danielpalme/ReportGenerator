@@ -200,6 +200,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
         /// </summary>
         /// <param name="lines">The lines.</param>
         /// <returns>The branches by line number.</returns>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1204:Static elements should appear before instance elements", Justification = "Order makes more sense this way")]
         private static Dictionary<int, ICollection<Branch>> GetBranches(IEnumerable<XElement> lines)
         {
             var result = new Dictionary<int, ICollection<Branch>>();

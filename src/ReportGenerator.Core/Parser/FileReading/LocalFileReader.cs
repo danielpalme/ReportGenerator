@@ -151,6 +151,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser.FileReading
             return path;
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1204:Static elements should appear before instance elements", Justification = "Order makes more sense this way")]
         private static string MapPath(string path, IEnumerable<string> directories)
         {
             /*
@@ -222,6 +223,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser.FileReading
         /// </summary>
         /// <param name="path">The path of the file.</param>
         /// <returns>True if the file ends with a newline character, otherwise false.</returns>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1204:Static elements should appear before instance elements", Justification = "Order makes more sense this way")]
         private static bool FileEndsWithNewline(string path)
         {
             using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))

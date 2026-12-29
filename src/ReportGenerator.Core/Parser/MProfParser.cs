@@ -143,6 +143,7 @@ namespace Palmmedia.ReportGenerator.Core.Parser
         /// <param name="class">The class.</param>
         /// <param name="filePath">The file path.</param>
         /// <returns>The <see cref="CodeFile"/>.</returns>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1204:Static elements should appear before instance elements", Justification = "Order makes more sense this way")]
         private static CodeFile ProcessFile(XElement[] methods, Class @class, string filePath)
         {
             var methodsOfFile = methods
