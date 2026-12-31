@@ -109,14 +109,9 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders
                                 if (file.LineCoverage.Length > codeElement.FirstLine)
                                 {
                                     // FNDA:<execution count>,<function name>
-                                    int coverage = file.LineCoverage[codeElement.FirstLine];
+                                    int visits = GetVisits(file, codeElement);
 
-                                    if (coverage < 0)
-                                    {
-                                        coverage = 0;
-                                    }
-
-                                    reportTextWriter.WriteLine($"FNDA:{coverage.ToString(CultureInfo.InvariantCulture)},{codeElement.Name}");
+                                    reportTextWriter.WriteLine($"FNDA:{visits.ToString(CultureInfo.InvariantCulture)},{codeElement.Name}");
                                 }
                             }
 
@@ -177,6 +172,33 @@ namespace Palmmedia.ReportGenerator.Core.Reporting.Builders
 
                 reportTextWriter.Flush();
             }
+        }
+
+        /// <summary>
+        /// Gets the number of visits of the given code element.
+        /// The first line is not always coverable (e.g. Istanbul or Clover). In that case the first visited line is used.
+        /// </summary>
+        /// <param name="file">The code file.</param>
+        /// <param name="codeElement">The code element.</param>
+        /// <returns>The number of visits.</returns>
+        private static int GetVisits(CodeFile file, CodeElement codeElement)
+        {
+            if (codeElement.CoverageQuota == 0)
+            {
+                return 0;
+            }
+
+            int lastLine = Math.Min(Math.Max(codeElement.FirstLine, codeElement.LastLine), file.LineCoverage.Length - 1);
+
+            for (int i = codeElement.FirstLine; i <= lastLine; i++)
+            {
+                if (file.LineCoverage[i] > 0)
+                {
+                    return file.LineCoverage[i];
+                }
+            }
+
+            return 0;
         }
     }
 }
