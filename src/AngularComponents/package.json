@@ -36,11 +36,11 @@
     "semver@7.7.4": "^7.8.6",
     "http-proxy-middleware": "^3.0.11",
     "uuid": "^14.0.3",
-    "glob": "^14.0.6",
-    "minimatch": "^11.0.1",
-    "tar": "^8.0.2",
+    "glob": "^15.0.14",
+    "minimatch": "^11.0.8",
+    "tar": "^8.2.1",
     "terser": "^5.51.3",
-    "websocket-driver": "^0.8.2"
+    "websocket-driver": "^0.8.3"
   },
   "allowScripts": {
     "@parcel/watcher@2.5.6": true,
