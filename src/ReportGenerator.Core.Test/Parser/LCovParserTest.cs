@@ -240,6 +240,77 @@ namespace Palmmedia.ReportGenerator.Core.Test.Parser
         }
 
         /// <summary>
+        /// C++ templates and JavaScript arrow functions often start in the same line.
+        /// </summary>
+        [Fact]
+        public void FunctionsStartingInSameLine()
+        {
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            string[] lines =
+            {
+                "SF:sample.cpp",
+                "FN:1,max<int>",
+                "FN:1,max<long>",
+                "FN:1,max<char>",
+                "FN:5,main",
+                "FNDA:3,max<int>",
+                "FNDA:0,max<long>",
+                "FNDA:2,max<char>",
+                "FNDA:1,main",
+                "FNF:4",
+                "FNH:3",
+                "DA:1,5",
+                "DA:2,5",
+                "DA:5,1",
+                "end_of_record"
+            };
+
+            var result = new LCovParser(filter, filter, filter).Parse(lines);
+
+            var methods = result.Assemblies.Single().Classes.Single().Files.Single().CodeElements.ToList();
+            Assert.Equal(new decimal?[] { 100, 0, 100, 100 }, methods.Select(m => m.CoverageQuota));
+            Assert.Equal(4, methods[0].LastLine);
+            Assert.Equal(4, methods[2].LastLine);
+            Assert.Equal(3, new SummaryResult(result).CoveredCodeElements);
+
+            // The second record of the same file is merged
+            result = new LCovParser(filter, filter, filter).Parse(lines.Concat(lines).ToArray());
+            Assert.Equal(3, new SummaryResult(result).CoveredCodeElements);
+        }
+
+        /// <summary>
+        /// The function definitions are not always sorted by line.
+        /// </summary>
+        [Fact]
+        public void FunctionsNotSortedByLine()
+        {
+            var filter = Substitute.For<IFilter>();
+            filter.IsElementIncludedInReport(Arg.Any<string>()).Returns(true);
+
+            string[] lines =
+            {
+                "SF:sample.js",
+                "FN:4,second",
+                "FN:1,first",
+                "FNDA:1,second",
+                "FNDA:1,first",
+                "DA:1,1",
+                "DA:2,1",
+                "DA:4,1",
+                "DA:5,0",
+                "end_of_record"
+            };
+
+            var result = new LCovParser(filter, filter, filter).Parse(lines);
+
+            var second = result.Assemblies.Single().Classes.Single().Files.Single().CodeElements.Single(m => m.Name == "second");
+            Assert.Equal(5, second.LastLine);
+            Assert.Equal(50, second.CoverageQuota);
+        }
+
+        /// <summary>
         /// FNDA records may be in a different order than the function definitions.
         /// </summary>
         [Fact]
