@@ -9,6 +9,7 @@ using Xunit;
 
 namespace Palmmedia.ReportGenerator.Core.Test
 {
+    [Collection("FileManager")]
     public class GeneratorTest : IDisposable
     {
         private const string SourceMarker = "CUSTOM_FILE_READER_CONTENT";
