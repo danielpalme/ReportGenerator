@@ -295,6 +295,14 @@ namespace Palmmedia.ReportGenerator.Core.Parser
                     codeElement.NotExecuted = hits.Dequeue() == 0;
                 }
 
+                // Several functions can start in the same line (e.g. C++ templates or JavaScript arrow functions).
+                // Functions without hits keep the empty range. Otherwise they would be covered after merging reports.
+                if (lastLine < codeElement.FirstLine && !codeElement.NotExecuted)
+                {
+                    int nextIndex = codeElements.FindIndex(i + 1, e => e.Element.FirstLine > codeElement.FirstLine);
+                    lastLine = nextIndex < 0 ? maxiumLineNumber : codeElements[nextIndex].Element.FirstLine - 1;
+                }
+
                 decimal? coverageOfCodeElement = codeElement.NotExecuted
                     ? 0
                     : codeFile.CoverageQuotaInRange(codeElement.FirstLine, lastLine);
