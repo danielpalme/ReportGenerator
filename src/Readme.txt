@@ -70,6 +70,10 @@ For further details take a look at LICENSE.txt.
 
 CHANGELOG
 
+5.6.6.0
+
+    * Fix: #812: LCOV: write visits of functions whose first line is not coverable (contributed by @buihdk)
+
 5.6.5.0
 
     * Fix: #663, #802: Cobertura: Classes of generic methods and nested classes were counted several times (Microsoft CodeCoverage) (contributed by @KonstantinosArch)
