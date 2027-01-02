@@ -17,8 +17,8 @@
 Use this package if your project is based on .NET Framework or .NET Core and you want to use ReportGenerator via the command line or a build script.
 
 Usage:
-dotnet $(UserProfile)\.nuget\packages\reportgenerator\x.y.z\tools\net8.0\ReportGenerator.dll [options]
-$(UserProfile)\.nuget\packages\reportgenerator\x.y.z\tools\net8.0\ReportGenerator.exe [options]
+dotnet $(UserProfile)\.nuget\packages\reportgenerator\x.y.z\tools\net10.0\ReportGenerator.dll [options]
+$(UserProfile)\.nuget\packages\reportgenerator\x.y.z\tools\net10.0\ReportGenerator.exe [options]
 $(UserProfile)\.nuget\packages\reportgenerator\x.y.z\tools\net47\ReportGenerator.exe [options]</description>
     <readme>Readme.md</readme>
     <language>en-US</language>
@@ -33,12 +33,6 @@ $(UserProfile)\.nuget\packages\reportgenerator\x.y.z\tools\net47\ReportGenerator
 
     <!-- MSBuild *.props file -->
     <file src="ReportGenerator.props" target="build\netstandard2.0" />
-
-    <!-- Net8.0 ('tools\net8.0' directory) -->
-    <file src="..\..\ReportGenerator.Console.NetCore\bin\Release\net8.0\publish\**\*.*" target="tools\net8.0" />
-    
-    <!-- Net9.0 ('tools\net9.0' directory) -->
-    <file src="..\..\ReportGenerator.Console.NetCore\bin\Release\net9.0\publish\**\*.*" target="tools\net9.0" />
     
     <!-- Net10.0 ('tools\net10.0' directory) -->
     <file src="..\..\ReportGenerator.Console.NetCore\bin\Release\net10.0\publish\**\*.*" target="tools\net10.0" />
