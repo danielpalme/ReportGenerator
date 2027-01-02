@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
     <RootNamespace>Palmmedia.ReportGenerator.Core</RootNamespace>
     <OutputType>Exe</OutputType>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -9,6 +9,8 @@
     <AssemblyName>ReportGenerator.Core</AssemblyName>
     <AssemblyVersion>5.6.5.0</AssemblyVersion>
     <FileVersion>5.6.5.0</FileVersion>
+    <EnableUnsafeUTF7Encoding>true</EnableUnsafeUTF7Encoding>
+    <NoWarn>$(NoWarn);SYSLIB0001</NoWarn>
   </PropertyGroup>
     
   <PropertyGroup>

@@ -10,29 +10,6 @@ namespace Palmmedia.ReportGenerator.Core.Common
     internal static class LinqExtensions
     {
         /// <summary>
-        /// Creates a <see cref="HashSet{T}"/> from an <see cref="IEnumerable{T}"/>.
-        /// </summary>
-        /// <typeparam name="T">The type.</typeparam>
-        /// <param name="input">The input.</param>
-        /// <returns>A <see cref="HashSet{T}"/>.</returns>
-        internal static HashSet<T> ToHashSet<T>(this IEnumerable<T> input)
-        {
-            if (input == null)
-            {
-                throw new ArgumentNullException(nameof(input));
-            }
-
-            var result = new HashSet<T>();
-
-            foreach (var item in input)
-            {
-                result.Add(item);
-            }
-
-            return result;
-        }
-
-        /// <summary>
         /// Determines whether a <see cref="XElement"/> has an <see cref="XAttribute"/> with the given value..
         /// </summary>
         /// <param name="element">The <see cref="XElement"/>.</param>
@@ -60,6 +37,32 @@ namespace Palmmedia.ReportGenerator.Core.Common
             }
         }
 
+        #if NET10_0_OR_GREATER
+
+        #else
+        /// <summary>
+        /// Creates a <see cref="HashSet{T}"/> from an <see cref="IEnumerable{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type.</typeparam>
+        /// <param name="input">The input.</param>
+        /// <returns>A <see cref="HashSet{T}"/>.</returns>
+        internal static HashSet<T> ToHashSet<T>(this IEnumerable<T> input)
+        {
+            if (input == null)
+            {
+                throw new ArgumentNullException(nameof(input));
+            }
+
+            var result = new HashSet<T>();
+
+            foreach (var item in input)
+            {
+                result.Add(item);
+            }
+
+            return result;
+        }
+
         /// <summary>
         /// Determines the distinct elements of a collection by the given key selector.
         /// </summary>
@@ -81,5 +84,6 @@ namespace Palmmedia.ReportGenerator.Core.Common
                 }
             }
         }
+        #endif
     }
 }
